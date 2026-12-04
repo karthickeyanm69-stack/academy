@@ -1,12 +1,14 @@
 import React, { useMemo, useState } from 'react';
 import { COHORT_DATA, CohortId, CORE_MODULES } from '../data/takshilaData';
+import { PageRoute } from '../router';
 
 interface NavbarProps {
+  currentRoute: PageRoute;
+  onNavigate: (route: PageRoute) => void;
   onOpenModal: (source: string, mode?: 'demo' | 'login') => void;
   onSelectCohort: (cohort: CohortId) => void;
   onSelectKpi: (idx: number) => void;
   onSelectModule: (moduleId: string) => void;
-  onOpenReport: () => void;
 }
 
 interface SearchItem {
@@ -16,15 +18,24 @@ interface SearchItem {
   action: () => void;
 }
 
+const NAV_LINKS: Array<{ route: PageRoute; label: string }> = [
+  { route: '/modules', label: 'Modules' },
+  { route: '/kpi-studio', label: 'KPI Studio' },
+  { route: '/academies', label: 'Academies' },
+  { route: '/pricing', label: 'Pricing' },
+];
+
 export const Navbar: React.FC<NavbarProps> = ({
+  currentRoute,
+  onNavigate,
   onOpenModal,
   onSelectCohort,
   onSelectKpi,
   onSelectModule,
-  onOpenReport,
 }) => {
   const [query, setQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const searchItems: SearchItem[] = useMemo(() => {
     const items: SearchItem[] = [];
@@ -34,10 +45,10 @@ export const Navbar: React.FC<NavbarProps> = ({
       items.push({
         id: `cohort-${cohortId}`,
         label: `${cohort.tag} — ${cohort.batchName}`,
-        category: 'Exam Track',
+        category: 'KPI Studio',
         action: () => {
           onSelectCohort(cohortId);
-          document.getElementById('kpi-showcase')?.scrollIntoView({ behavior: 'smooth' });
+          onNavigate('/kpi-studio');
         },
       });
     });
@@ -46,24 +57,32 @@ export const Navbar: React.FC<NavbarProps> = ({
       items.push({
         id: `mod-${mod.id}`,
         label: mod.title,
-        category: mod.metricHighlight,
+        category: 'Module',
         action: () => {
           onSelectModule(mod.id);
           onSelectKpi(mod.linkedKpiIndex);
-          document.getElementById('modules')?.scrollIntoView({ behavior: 'smooth' });
+          onNavigate('/modules');
         },
       });
     });
 
-    items.push({
-      id: 'sample-omr-report',
-      label: 'Live OMR CSV Analyzer & Batch Report',
-      category: 'Diagnostic Tool',
-      action: () => onOpenReport(),
-    });
+    items.push(
+      {
+        id: 'nav-academies',
+        label: 'Partner Academies & Kota Case Studies',
+        category: 'Academies',
+        action: () => onNavigate('/academies'),
+      },
+      {
+        id: 'nav-pricing',
+        label: 'Institute Plans & ROI Calculator',
+        category: 'Pricing',
+        action: () => onNavigate('/pricing'),
+      },
+    );
 
     return items;
-  }, [onSelectCohort, onSelectKpi, onSelectModule, onOpenReport]);
+  }, [onNavigate, onSelectCohort, onSelectKpi, onSelectModule]);
 
   const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -87,11 +106,23 @@ export const Navbar: React.FC<NavbarProps> = ({
     }
   };
 
+  const handleNavClick = (route: PageRoute) => {
+    onNavigate(route);
+    setMobileMenuOpen(false);
+  };
+
   return (
     <header className="sticky top-0 z-40 bg-surface-white/95 backdrop-blur-sm border-b border-border-soft">
       <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
         <div className="flex items-center gap-8">
-          <a href="#" className="flex items-center gap-2.5 shrink-0">
+          <a
+            href="#/"
+            onClick={(e) => {
+              e.preventDefault();
+              handleNavClick('/');
+            }}
+            className="flex items-center gap-2.5 shrink-0"
+          >
             <div className="w-8 h-8 rounded-DEFAULT bg-royal-primary flex items-center justify-center text-surface-white">
               <span
                 className="material-symbols-outlined material-symbols-filled text-lg"
@@ -106,30 +137,27 @@ export const Navbar: React.FC<NavbarProps> = ({
           </a>
 
           <nav aria-label="Primary" className="hidden lg:flex items-center gap-6">
-            <a
-              href="#modules"
-              className="text-sm font-medium text-ink-secondary hover:text-royal-primary transition-colors whitespace-nowrap shrink-0"
-            >
-              Modules
-            </a>
-            <a
-              href="#kpi-showcase"
-              className="text-sm font-medium text-ink-secondary hover:text-royal-primary transition-colors whitespace-nowrap shrink-0"
-            >
-              KPI Previews
-            </a>
-            <a
-              href="#academies"
-              className="text-sm font-medium text-ink-secondary hover:text-royal-primary transition-colors whitespace-nowrap shrink-0"
-            >
-              Academies
-            </a>
-            <a
-              href="#pricing"
-              className="text-sm font-medium text-ink-secondary hover:text-royal-primary transition-colors whitespace-nowrap shrink-0"
-            >
-              Pricing
-            </a>
+            {NAV_LINKS.map((link) => {
+              const isActive = currentRoute === link.route;
+              return (
+                <a
+                  key={link.route}
+                  href={`#${link.route}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavClick(link.route);
+                  }}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`text-sm transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
+                    isActive
+                      ? 'font-bold text-royal-primary border-royal-vivid'
+                      : 'font-medium text-ink-secondary hover:text-royal-primary border-transparent'
+                  }`}
+                >
+                  {link.label}
+                </a>
+              );
+            })}
           </nav>
         </div>
 
@@ -158,7 +186,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   type="button"
                   aria-label="Clear search"
                   onClick={() => setQuery('')}
-                  className="text-ink-secondary hover:text-ink-primary"
+                  className="text-ink-secondary hover:text-ink-primary cursor-pointer"
                 >
                   <span className="material-symbols-outlined text-sm" aria-hidden="true">
                     close
@@ -180,7 +208,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         setQuery('');
                         setSearchFocused(false);
                       }}
-                      className="w-full px-3.5 py-2 text-left hover:bg-royal-light/60 flex items-center justify-between gap-2 transition-colors"
+                      className="w-full px-3.5 py-2 text-left hover:bg-royal-light/60 flex items-center justify-between gap-2 transition-colors cursor-pointer"
                     >
                       <span className="text-xs font-semibold text-ink-primary truncate">
                         {item.label}
@@ -214,8 +242,64 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             Book Demo
           </button>
+
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileMenuOpen}
+            className="lg:hidden w-9 h-9 rounded-DEFAULT bg-surface-subtle border border-border-soft flex items-center justify-center text-ink-primary hover:text-royal-primary cursor-pointer"
+          >
+            <span className="material-symbols-outlined text-lg" aria-hidden="true">
+              {mobileMenuOpen ? 'close' : 'menu'}
+            </span>
+          </button>
         </div>
       </div>
+
+      {/* Mobile Navigation Drawer */}
+      {mobileMenuOpen && (
+        <div className="lg:hidden border-t border-border-soft bg-surface-white px-6 py-4 flex flex-col gap-2">
+          <button
+            type="button"
+            onClick={() => handleNavClick('/')}
+            className={`w-full text-left px-3 py-2 rounded-DEFAULT text-sm cursor-pointer ${
+              currentRoute === '/'
+                ? 'bg-royal-light text-royal-primary font-bold'
+                : 'text-ink-secondary hover:bg-surface-subtle font-medium'
+            }`}
+          >
+            Home
+          </button>
+          {NAV_LINKS.map((link) => {
+            const isActive = currentRoute === link.route;
+            return (
+              <button
+                key={link.route}
+                type="button"
+                onClick={() => handleNavClick(link.route)}
+                className={`w-full text-left px-3 py-2 rounded-DEFAULT text-sm cursor-pointer ${
+                  isActive
+                    ? 'bg-royal-light text-royal-primary font-bold'
+                    : 'text-ink-secondary hover:bg-surface-subtle font-medium'
+                }`}
+              >
+                {link.label}
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              onOpenModal('Director Login', 'login');
+            }}
+            className="sm:hidden w-full text-left px-3 py-2 rounded-DEFAULT text-sm font-semibold text-royal-primary hover:bg-surface-subtle cursor-pointer"
+          >
+            Director Log in
+          </button>
+        </div>
+      )}
     </header>
   );
 };

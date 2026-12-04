@@ -5,12 +5,14 @@ interface ModulesStripProps {
   activeModuleId: string | null;
   onSelectModule: (mod: CoreModule) => void;
   onInspectReport: () => void;
+  onExploreKpis?: () => void;
 }
 
 export const ModulesStrip: React.FC<ModulesStripProps> = ({
   activeModuleId,
   onSelectModule,
   onInspectReport,
+  onExploreKpis,
 }) => {
   const activeModule = CORE_MODULES.find((m) => m.id === activeModuleId) ?? null;
 
@@ -24,13 +26,18 @@ export const ModulesStrip: React.FC<ModulesStripProps> = ({
               Purpose-built diagnostic engines for NEET UG, JEE Main, and JEE Advanced.
             </p>
           </div>
-          <a
-            href="#kpi-showcase"
-            className="text-xs font-bold text-royal-vivid hover:text-royal-primary inline-flex items-center gap-1 whitespace-nowrap"
+          <button
+            type="button"
+            onClick={() =>
+              onExploreKpis
+                ? onExploreKpis()
+                : document.getElementById('kpi-showcase')?.scrollIntoView({ behavior: 'smooth' })
+            }
+            className="text-xs font-bold text-royal-vivid hover:text-royal-primary inline-flex items-center gap-1 whitespace-nowrap cursor-pointer"
           >
             <span>Explore Live KPIs</span>
             <span aria-hidden="true">→</span>
-          </a>
+          </button>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-4">

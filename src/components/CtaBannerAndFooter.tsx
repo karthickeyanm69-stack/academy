@@ -1,16 +1,19 @@
 import React, { useState } from 'react';
 import { CohortId } from '../data/takshilaData';
+import { PageRoute } from '../router';
 
 interface CtaBannerAndFooterProps {
   onScheduleAudit: (email: string) => void;
   onOpenDemo: (source: string) => void;
   onSelectExamTrack: (cohort: CohortId) => void;
+  onNavigate: (route: PageRoute) => void;
 }
 
 export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({
   onScheduleAudit,
   onOpenDemo,
   onSelectExamTrack,
+  onNavigate,
 }) => {
   const [email, setEmail] = useState('');
 
@@ -23,13 +26,13 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({
 
   const handleExamJump = (cohort: CohortId) => {
     onSelectExamTrack(cohort);
-    document.getElementById('kpi-showcase')?.scrollIntoView({ behavior: 'smooth' });
+    onNavigate('/kpi-studio');
   };
 
   return (
     <>
       {/* Rounded Royal Blue CTA Banner */}
-      <section className="pb-14 bg-surface-white">
+      <section className="py-14 bg-surface-white">
         <div className="max-w-7xl mx-auto px-6">
           <div className="cta-banner-grad rounded-xl p-8 md:p-10 text-surface-white flex flex-col lg:flex-row items-center justify-between gap-6 soft-card-shadow">
             <div className="flex flex-col gap-1.5 text-center lg:text-left">
@@ -72,7 +75,11 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({
       <footer className="py-12 bg-surface-subtle border-t border-border-soft">
         <div className="max-w-7xl mx-auto px-6 grid grid-cols-2 md:grid-cols-5 gap-8">
           <div className="col-span-2 md:col-span-1 flex flex-col gap-3">
-            <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onNavigate('/')}
+              className="flex items-center gap-2 w-fit cursor-pointer"
+            >
               <div className="w-7 h-7 rounded-DEFAULT bg-royal-primary flex items-center justify-center text-surface-white">
                 <span
                   className="material-symbols-outlined material-symbols-filled text-sm"
@@ -82,7 +89,7 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({
                 </span>
               </div>
               <span className="text-base font-extrabold text-royal-primary">Takshila IQ</span>
-            </div>
+            </button>
             <p className="text-xs text-ink-secondary">
               Precision AI analytics for NEET &amp; JEE coaching centers.
             </p>
@@ -90,15 +97,27 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({
 
           <div className="flex flex-col gap-2.5">
             <span className="text-xs font-bold text-ink-primary">Platform</span>
-            <a href="#modules" className="text-xs text-ink-secondary hover:text-royal-primary">
+            <button
+              type="button"
+              onClick={() => onNavigate('/modules')}
+              className="text-left text-xs text-ink-secondary hover:text-royal-primary cursor-pointer"
+            >
               OMR Vision
-            </a>
-            <a href="#kpi-showcase" className="text-xs text-ink-secondary hover:text-royal-primary">
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('/kpi-studio')}
+              className="text-left text-xs text-ink-secondary hover:text-royal-primary cursor-pointer"
+            >
               AIR Predictor
-            </a>
-            <a href="#kpi-showcase" className="text-xs text-ink-secondary hover:text-royal-primary">
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('/kpi-studio')}
+              className="text-left text-xs text-ink-secondary hover:text-royal-primary cursor-pointer"
+            >
               NCERT Heatmaps
-            </a>
+            </button>
           </div>
 
           <div className="flex flex-col gap-2.5">
@@ -128,12 +147,20 @@ export const CtaBannerAndFooter: React.FC<CtaBannerAndFooterProps> = ({
 
           <div className="flex flex-col gap-2.5">
             <span className="text-xs font-bold text-ink-primary">Academies</span>
-            <a href="#academies" className="text-xs text-ink-secondary hover:text-royal-primary">
+            <button
+              type="button"
+              onClick={() => onNavigate('/academies')}
+              className="text-left text-xs text-ink-secondary hover:text-royal-primary cursor-pointer"
+            >
               Partner Centers
-            </a>
-            <a href="#pricing" className="text-xs text-ink-secondary hover:text-royal-primary">
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('/pricing')}
+              className="text-left text-xs text-ink-secondary hover:text-royal-primary cursor-pointer"
+            >
               Pricing
-            </a>
+            </button>
             <button
               type="button"
               onClick={() => onOpenDemo('Footer Demo')}

@@ -3,20 +3,22 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState } from 'react';
-import { AcademiesSection } from './components/AcademiesSection';
+import { useCallback, useEffect, useState } from 'react';
 import { CtaBannerAndFooter } from './components/CtaBannerAndFooter';
 import { DemoModal } from './components/DemoModal';
-import { HeroSection } from './components/HeroSection';
-import { KpiShowcase } from './components/KpiShowcase';
-import { ModulesStrip } from './components/ModulesStrip';
 import { Navbar } from './components/Navbar';
-import { PricingSection } from './components/PricingSection';
-import { SampleReportModal } from './components/SampleReportModal';
-import { WhyChooseSection } from './components/WhyChooseSection';
 import { CohortId, CoreModule } from './data/takshilaData';
+import { AcademiesPage } from './pages/AcademiesPage';
+import { HomePage } from './pages/HomePage';
+import { KpiStudioPage } from './pages/KpiStudioPage';
+import { ModulesPage } from './pages/ModulesPage';
+import { PricingPage } from './pages/PricingPage';
+import { getRouteTitle, PageRoute, parseRouteFromHash } from './router';
 
 export default function App() {
+  const [currentRoute, setCurrentRoute] = useState<PageRoute>(() =>
+    parseRouteFromHash(window.location.hash),
+  );
   const [activeCohort, setActiveCohort] = useState<CohortId>('neet');
   const [activeKpi, setActiveKpi] = useState<number>(0);
   const [activeModuleId, setActiveModuleId] = useState<string | null>(null);
@@ -33,70 +35,111 @@ export default function App() {
     prefilledEmail: '',
   });
 
-  const [reportOpen, setReportOpen] = useState(false);
+  useEffect(() => {
+    document.title = getRouteTitle(currentRoute);
+  }, [currentRoute]);
 
-  const openModal = (source: string, mode: 'demo' | 'login' = 'demo', prefilledEmail = '') => {
-    setModalState({
-      isOpen: true,
-      source,
-      mode,
-      prefilledEmail,
-    });
-  };
+  useEffect(() => {
+    const handleHashChange = () => {
+      const nextRoute = parseRouteFromHash(window.location.hash);
+      setCurrentRoute(nextRoute);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    };
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
 
-  const closeModal = () => {
+  const navigate = useCallback((route: PageRoute) => {
+    const targetHash = `#${route}`;
+    if (window.location.hash !== targetHash) {
+      window.location.hash = targetHash;
+    }
+    setCurrentRoute(route);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const openModal = useCallback(
+    (source: string, mode: 'demo' | 'login' = 'demo', prefilledEmail = '') => {
+      setModalState({
+        isOpen: true,
+        source,
+        mode,
+        prefilledEmail,
+      });
+    },
+    [],
+  );
+
+  const closeModal = useCallback(() => {
     setModalState((prev) => ({ ...prev, isOpen: false }));
-  };
+  }, []);
 
-  const handleSelectModule = (mod: CoreModule) => {
+  const handleSelectModule = useCallback((mod: CoreModule) => {
     setActiveModuleId((prev) => (prev === mod.id ? null : mod.id));
     setActiveKpi(mod.linkedKpiIndex);
-  };
-
-  const handleExploreKpis = () => {
-    document.getElementById('kpi-showcase')?.scrollIntoView({ behavior: 'smooth' });
-  };
+  }, []);
 
   return (
     <div className="min-h-screen flex flex-col bg-surface-white text-ink-primary font-sans">
       <Navbar
+        currentRoute={currentRoute}
+        onNavigate={navigate}
         onOpenModal={(source, mode = 'demo') => openModal(source, mode)}
         onSelectCohort={setActiveCohort}
         onSelectKpi={setActiveKpi}
         onSelectModule={setActiveModuleId}
-        onOpenReport={() => setReportOpen(true)}
       />
 
       <main className="flex-1">
-        <HeroSection
-          onExploreKpis={handleExploreKpis}
-          onOpenReport={() => setReportOpen(true)}
-        />
+        {currentRoute === '/' && (
+          <HomePage
+            activeCohort={activeCohort}
+            activeKpi={activeKpi}
+            activeModuleId={activeModuleId}
+            onSelectCohort={setActiveCohort}
+            onSelectKpi={setActiveKpi}
+            onSelectModule={handleSelectModule}
+            onNavigate={navigate}
+            onOpenModal={openModal}
+          />
+        )}
 
-        <ModulesStrip
-          activeModuleId={activeModuleId}
-          onSelectModule={handleSelectModule}
-          onInspectReport={() => setReportOpen(true)}
-        />
+        {currentRoute === '/modules' && (
+          <ModulesPage
+            selectedModuleId={activeModuleId}
+            onSelectModuleId={setActiveModuleId}
+            onSelectKpi={setActiveKpi}
+            onNavigate={navigate}
+            onOpenModal={(source) => openModal(source, 'demo')}
+          />
+        )}
 
-        <KpiShowcase
-          activeCohort={activeCohort}
-          activeKpi={activeKpi}
-          onSelectCohort={setActiveCohort}
-          onSelectKpi={setActiveKpi}
-          onOpenReport={() => setReportOpen(true)}
-        />
+        {currentRoute === '/kpi-studio' && (
+          <KpiStudioPage
+            activeCohort={activeCohort}
+            activeKpi={activeKpi}
+            onSelectCohort={setActiveCohort}
+            onSelectKpi={setActiveKpi}
+            onOpenModal={(source) => openModal(source, 'demo')}
+          />
+        )}
 
-        <WhyChooseSection />
+        {currentRoute === '/academies' && (
+          <AcademiesPage
+            onNavigate={navigate}
+            onOpenModal={(source) => openModal(source, 'demo')}
+          />
+        )}
 
-        <AcademiesSection />
-
-        <PricingSection onSelectPlan={(planName) => openModal(planName, 'demo')} />
+        {currentRoute === '/pricing' && (
+          <PricingPage onSelectPlan={(planName) => openModal(planName, 'demo')} />
+        )}
 
         <CtaBannerAndFooter
           onScheduleAudit={(email) => openModal('Sunday Test Audit Request', 'demo', email)}
           onOpenDemo={(source) => openModal(source, 'demo')}
           onSelectExamTrack={setActiveCohort}
+          onNavigate={navigate}
         />
       </main>
 
@@ -106,15 +149,7 @@ export default function App() {
         mode={modalState.mode}
         prefilledEmail={modalState.prefilledEmail}
         onClose={closeModal}
-        onOpenReport={() => setReportOpen(true)}
-      />
-
-      <SampleReportModal
-        isOpen={reportOpen}
-        activeCohort={activeCohort}
-        onSelectCohort={setActiveCohort}
-        onClose={() => setReportOpen(false)}
-        onBookDemo={(source) => openModal(source, 'demo')}
+        onOpenReport={() => navigate('/kpi-studio')}
       />
     </div>
   );
