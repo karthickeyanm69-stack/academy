@@ -1,82 +1,20 @@
-export type CohortId = 'neet' | 'jee-main' | 'jee-adv';
+import type {
+  ChapterHeatmapUnit,
+  CohortDataset,
+  CohortId,
+  CoreModule,
+  KpiCardData,
+  StudentDiagnosticRow,
+} from '../types/takshila';
 
-export interface KpiCardData {
-  id: number;
-  eyebrow: string;
-  title: string;
-  val: string;
-  sub: string;
-  badge: string;
-  footerLabel: string;
-  readout: string;
-  sparkline?: {
-    areaPath: string;
-    linePath: string;
-    endX: number;
-    endY: number;
-  };
-  dragBars?: Array<{
-    label: string;
-    value: string;
-    widthPct: number;
-    tone: 'gold' | 'primary';
-  }>;
-  subjectTiles?: Array<{
-    score: string;
-    subject: string;
-    tone: 'primary' | 'gold' | 'emerald';
-  }>;
-  dispatchSummary?: string;
-}
-
-export interface StudentDiagnosticRow {
-  rollNo: string;
-  name: string;
-  batch: string;
-  rawScore: number;
-  maxScore: number;
-  negativeLoss: number;
-  predictedAir: string;
-  riskFlag: 'Top Ranker' | 'Borderline' | 'Guess Alert';
-  weakUnit: string;
-}
-
-export interface ChapterHeatmapUnit {
-  subject: string;
-  chapter: string;
-  classLevel: 'XI' | 'XII';
-  accuracy: number;
-  avgNegMarks: number;
-  status: 'Mastered' | 'Watch' | 'HOD Drill';
-}
-
-export interface CohortDataset {
-  id: CohortId;
-  tag: string;
-  batchName: string;
-  testName: string;
-  cards: [KpiCardData, KpiCardData, KpiCardData, KpiCardData];
-  students: StudentDiagnosticRow[];
-  chapters: ChapterHeatmapUnit[];
-  whatsappSample: {
-    parentName: string;
-    studentName: string;
-    language: string;
-    message: string;
-    dispatchedAt: string;
-  };
-}
-
-export interface CoreModule {
-  id: string;
-  title: string;
-  icon: string;
-  bgClass: string;
-  iconColorClass: string;
-  summary: string;
-  linkedKpiIndex: number;
-  metricHighlight: string;
-}
+export type {
+  ChapterHeatmapUnit,
+  CohortDataset,
+  CohortId,
+  CoreModule,
+  KpiCardData,
+  StudentDiagnosticRow,
+};
 
 export const CORE_MODULES: CoreModule[] = [
   {

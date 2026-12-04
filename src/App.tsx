@@ -3,23 +3,37 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { useCallback, useEffect, useState } from 'react';
 import { CtaBannerAndFooter } from './components/CtaBannerAndFooter';
 import { DemoModal } from './components/DemoModal';
+import { MobileBottomNav } from './components/MobileBottomNav';
+import { ScrollProgressBar, SMOOTH_EASE } from './components/MotionPrimitives';
 import { Navbar } from './components/Navbar';
-import { CohortId, CoreModule } from './data/takshilaData';
+import { TakshilaProvider } from './context/TakshilaContext';
+import { AboutPage } from './pages/AboutPage';
 import { AcademiesPage } from './pages/AcademiesPage';
+import { ConsolePage } from './pages/ConsolePage';
+import { ContactPage } from './pages/ContactPage';
+import { CoursesPage } from './pages/CoursesPage';
 import { HomePage } from './pages/HomePage';
 import { KpiStudioPage } from './pages/KpiStudioPage';
 import { ModulesPage } from './pages/ModulesPage';
 import { PricingPage } from './pages/PricingPage';
-import { getRouteTitle, PageRoute, parseRouteFromHash } from './router';
+import { ResourcesPage } from './pages/ResourcesPage';
+import {
+  getCourseTrackFromRoute,
+  getRouteTitle,
+  PageRoute,
+  parseRouteFromLocation,
+} from './router';
+import type { CohortId } from './types/takshila';
 
-export default function App() {
-  const [currentRoute, setCurrentRoute] = useState<PageRoute>(() =>
-    parseRouteFromHash(window.location.hash),
+function AppShell() {
+  const [currentRoute, setCurrentRoute] = useState<PageRoute>(() => parseRouteFromLocation());
+  const [activeCohort, setActiveCohort] = useState<CohortId>(
+    () => getCourseTrackFromRoute(parseRouteFromLocation()) ?? 'neet',
   );
-  const [activeCohort, setActiveCohort] = useState<CohortId>('neet');
   const [activeKpi, setActiveKpi] = useState<number>(0);
   const [activeModuleId, setActiveModuleId] = useState<string | null>(null);
 
@@ -37,22 +51,31 @@ export default function App() {
 
   useEffect(() => {
     document.title = getRouteTitle(currentRoute);
+    const routeTrack = getCourseTrackFromRoute(currentRoute);
+    if (routeTrack) {
+      setActiveCohort(routeTrack);
+    }
   }, [currentRoute]);
 
   useEffect(() => {
-    const handleHashChange = () => {
-      const nextRoute = parseRouteFromHash(window.location.hash);
+    if (window.location.hash.startsWith('#/')) {
+      const normalized = parseRouteFromLocation(window.location.pathname, window.location.hash);
+      window.history.replaceState(null, '', normalized);
+      setCurrentRoute(normalized);
+    }
+
+    const handlePopState = () => {
+      const nextRoute = parseRouteFromLocation();
       setCurrentRoute(nextRoute);
       window.scrollTo({ top: 0, behavior: 'auto' });
     };
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
   const navigate = useCallback((route: PageRoute) => {
-    const targetHash = `#${route}`;
-    if (window.location.hash !== targetHash) {
-      window.location.hash = targetHash;
+    if (window.location.pathname !== route || window.location.hash) {
+      window.history.pushState(null, '', route);
     }
     setCurrentRoute(route);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -74,13 +97,12 @@ export default function App() {
     setModalState((prev) => ({ ...prev, isOpen: false }));
   }, []);
 
-  const handleSelectModule = useCallback((mod: CoreModule) => {
-    setActiveModuleId((prev) => (prev === mod.id ? null : mod.id));
-    setActiveKpi(mod.linkedKpiIndex);
-  }, []);
+  const isCoursesRoute =
+    currentRoute === '/courses' || currentRoute.startsWith('/courses/');
 
   return (
-    <div className="min-h-screen flex flex-col bg-surface-white text-ink-primary font-sans">
+    <div className="min-h-screen flex flex-col overflow-x-clip bg-surface-white text-ink-primary font-sans">
+      <ScrollProgressBar />
       <Navbar
         currentRoute={currentRoute}
         onNavigate={navigate}
@@ -91,49 +113,85 @@ export default function App() {
       />
 
       <main className="flex-1">
-        {currentRoute === '/' && (
-          <HomePage
-            activeCohort={activeCohort}
-            activeKpi={activeKpi}
-            activeModuleId={activeModuleId}
-            onSelectCohort={setActiveCohort}
-            onSelectKpi={setActiveKpi}
-            onSelectModule={handleSelectModule}
-            onNavigate={navigate}
-            onOpenModal={openModal}
-          />
-        )}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentRoute}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.28, ease: SMOOTH_EASE }}
+          >
+            {currentRoute === '/' && (
+              <HomePage
+                onNavigate={navigate}
+                onOpenModal={openModal}
+              />
+            )}
 
-        {currentRoute === '/modules' && (
-          <ModulesPage
-            selectedModuleId={activeModuleId}
-            onSelectModuleId={setActiveModuleId}
-            onSelectKpi={setActiveKpi}
-            onNavigate={navigate}
-            onOpenModal={(source) => openModal(source, 'demo')}
-          />
-        )}
+            {currentRoute === '/about' && (
+              <AboutPage
+                onNavigate={navigate}
+                onOpenModal={(source) => openModal(source, 'demo')}
+              />
+            )}
 
-        {currentRoute === '/kpi-studio' && (
-          <KpiStudioPage
-            activeCohort={activeCohort}
-            activeKpi={activeKpi}
-            onSelectCohort={setActiveCohort}
-            onSelectKpi={setActiveKpi}
-            onOpenModal={(source) => openModal(source, 'demo')}
-          />
-        )}
+            {isCoursesRoute && (
+              <CoursesPage
+                activeCohort={activeCohort}
+                onSelectCohort={setActiveCohort}
+                onNavigate={navigate}
+                onOpenModal={(source) => openModal(source, 'demo')}
+              />
+            )}
 
-        {currentRoute === '/academies' && (
-          <AcademiesPage
-            onNavigate={navigate}
-            onOpenModal={(source) => openModal(source, 'demo')}
-          />
-        )}
+            {currentRoute === '/modules' && (
+              <ModulesPage
+                selectedModuleId={activeModuleId}
+                onSelectModuleId={setActiveModuleId}
+                onSelectKpi={setActiveKpi}
+                onNavigate={navigate}
+                onOpenModal={(source) => openModal(source, 'demo')}
+              />
+            )}
 
-        {currentRoute === '/pricing' && (
-          <PricingPage onSelectPlan={(planName) => openModal(planName, 'demo')} />
-        )}
+            {(currentRoute === '/results' || currentRoute === '/academies') && (
+              <AcademiesPage
+                onNavigate={navigate}
+                onOpenModal={(source) => openModal(source, 'demo')}
+              />
+            )}
+
+            {currentRoute === '/resources' && (
+              <ResourcesPage
+                onNavigate={navigate}
+                onOpenModal={(source, mode = 'demo') => openModal(source, mode)}
+              />
+            )}
+
+            {currentRoute === '/kpi-studio' && (
+              <KpiStudioPage
+                activeCohort={activeCohort}
+                activeKpi={activeKpi}
+                onSelectCohort={setActiveCohort}
+                onSelectKpi={setActiveKpi}
+                onOpenModal={(source) => openModal(source, 'demo')}
+              />
+            )}
+
+            {currentRoute === '/pricing' && (
+              <PricingPage onSelectPlan={(planName) => openModal(planName, 'demo')} />
+            )}
+
+            {currentRoute === '/contact' && <ContactPage />}
+
+            {currentRoute === '/console' && (
+              <ConsolePage
+                onNavigate={navigate}
+                onOpenModal={(source, mode = 'login') => openModal(source, mode)}
+              />
+            )}
+          </motion.div>
+        </AnimatePresence>
 
         <CtaBannerAndFooter
           onScheduleAudit={(email) => openModal('Sunday Test Audit Request', 'demo', email)}
@@ -143,6 +201,12 @@ export default function App() {
         />
       </main>
 
+      <MobileBottomNav
+        currentRoute={currentRoute}
+        onNavigate={navigate}
+        onOpenLogin={() => openModal('Director Login', 'login')}
+      />
+
       <DemoModal
         isOpen={modalState.isOpen}
         source={modalState.source}
@@ -150,7 +214,18 @@ export default function App() {
         prefilledEmail={modalState.prefilledEmail}
         onClose={closeModal}
         onOpenReport={() => navigate('/kpi-studio')}
+        onOpenConsole={() => navigate('/console')}
       />
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <MotionConfig reducedMotion="user">
+      <TakshilaProvider>
+        <AppShell />
+      </TakshilaProvider>
+    </MotionConfig>
   );
 }

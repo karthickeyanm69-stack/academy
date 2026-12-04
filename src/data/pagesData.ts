@@ -1,43 +1,11 @@
-export interface CaseStudy {
-  id: string;
-  academyName: string;
-  city: string;
-  examFocus: 'NEET UG' | 'JEE Main & Adv' | 'NEET + JEE';
-  studentsCount: string;
-  directorName: string;
-  directorRole: string;
-  initials: string;
-  avatarTone: 'royal' | 'amber' | 'emerald';
-  photoUrl?: string;
-  headline: string;
-  challenge: string;
-  outcome: string;
-  metrics: Array<{ label: string; value: string }>;
-}
+import type {
+  CaseStudy,
+  ModuleWorkflowDetail,
+  PricingComparisonRow,
+  PricingFaq,
+} from '../types/takshila';
 
-export interface ModuleWorkflowDetail {
-  moduleId: string;
-  category: 'Ingestion' | 'Rank AI' | 'Faculty & Parents';
-  supportedTracks: string[];
-  latency: string;
-  workflowSteps: [string, string, string];
-  impactStat: string;
-  deliverables: string[];
-}
-
-export interface PricingComparisonRow {
-  feature: string;
-  category: string;
-  foundation: string | boolean;
-  growth: string | boolean;
-  network: string | boolean;
-}
-
-export interface PricingFaq {
-  id: string;
-  question: string;
-  answer: string;
-}
+export type { CaseStudy, ModuleWorkflowDetail, PricingComparisonRow, PricingFaq };
 
 export const MODULE_DETAILS: Record<string, ModuleWorkflowDetail> = {
   'air-predictor': {

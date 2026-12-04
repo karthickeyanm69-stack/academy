@@ -1,168 +1,422 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import academyHeroImg from '../assets/images/academy-hero.jpg';
+import aaravImg from '../assets/images/student-aarav.jpg';
+import ananyaImg from '../assets/images/student-ananya.jpg';
+import kabirImg from '../assets/images/student-kabir.jpg';
+import meghnaImg from '../assets/images/student-meghna.jpg';
+import { SMOOTH_EASE, StaggerGrid, StaggerItem } from './MotionPrimitives';
 
 interface HeroSectionProps {
   onExploreKpis: () => void;
   onOpenReport: () => void;
+  onViewResults?: () => void;
 }
 
-const MENTOR_PHOTO_URL =
-  'https://lh3.googleusercontent.com/aida/ALJJyrDwZx5R_bhlBInt1h4Sn53sQNFrJwlJ0lI9enkzxY0Hjr4UCwwwhK1uzPxZH18Nv2pudmQsRVJhVQn_cbTB1gP_Z4OFA-9vFVJPXDcZDewzWJJIV1W3Q7GitM_4yI9s85dAk90qBhcdkubqZ-Dvs9KGNStfG1ElqgbuIrAHxB2xgO4CqQyebiLo7vYVYPT4duLCZIaDp-GdncKI235vLR0H3URxKrzDPK7LpbRkWAQqzlftJBTy73zjmBWg8RxW8Zg';
+interface HeroSlide {
+  id: string;
+  eyebrow: string;
+  title: string;
+  meta: string;
+  photo: string;
+  mobileFrameClass: string;
+  isGroupScene?: boolean;
+}
+
+const TOP_STUDENTS = [
+  { id: 'aarav', name: 'Aarav Deshmukh', rank: 'AIR 18', photo: aaravImg },
+  { id: 'ananya', name: 'Ananya Iyer', rank: 'AIR 42', photo: ananyaImg },
+  { id: 'kabir', name: 'Kabir Malhotra', rank: '99.94 %ile', photo: kabirImg },
+  { id: 'meghna', name: 'Meghna Reddy', rank: 'AIR 116', photo: meghnaImg },
+];
+
+const HERO_SLIDES: HeroSlide[] = [
+  {
+    id: 'academy-hall',
+    eyebrow: 'SANKALP A1 · NTA 2026',
+    title: 'NEET & JEE Study Hall',
+    meta: '142 Top-1K · 18s OMR Sync',
+    photo: academyHeroImg,
+    mobileFrameClass: 'object-[55%_center] scale-[1.38] -translate-y-[16%]',
+    isGroupScene: true,
+  },
+  {
+    id: 'aarav',
+    eyebrow: 'NEET UG · AIR 18',
+    title: 'Aarav Deshmukh',
+    meta: '710 / 720 · Sankalp A1',
+    photo: aaravImg,
+    mobileFrameClass: 'object-[50%_18%] scale-[1.24] -translate-y-[10.5%]',
+  },
+  {
+    id: 'ananya',
+    eyebrow: 'NEET UG · AIR 42',
+    title: 'Ananya Iyer',
+    meta: '702 / 720 · Sankalp A1',
+    photo: ananyaImg,
+    mobileFrameClass: 'object-[50%_18%] scale-[1.30] -translate-y-[14%]',
+  },
+  {
+    id: 'kabir',
+    eyebrow: 'JEE MAIN · 99.94 %ILE',
+    title: 'Kabir Malhotra',
+    meta: '292 / 300 · Arjuna M1',
+    photo: kabirImg,
+    mobileFrameClass: 'object-[50%_18%] scale-[1.20] -translate-y-[7%]',
+  },
+  {
+    id: 'meghna',
+    eyebrow: 'JEE ADV · AIR 116',
+    title: 'Meghna Reddy',
+    meta: '318 / 360 · Chanakya X',
+    photo: meghnaImg,
+    mobileFrameClass: 'object-[50%_18%] scale-[1.25] -translate-y-[11%]',
+  },
+];
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
   onExploreKpis,
   onOpenReport,
+  onViewResults,
 }) => {
-  const [imgError, setImgError] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  useEffect(() => {
+    if (isPaused) return;
+    const timer = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 3600);
+    return () => clearInterval(timer);
+  }, [isPaused]);
+
+  const currentSlide = HERO_SLIDES[activeIndex];
 
   return (
-    <section className="hero-wash border-b border-border-soft overflow-hidden">
-      <div className="max-w-7xl mx-auto px-6 py-12 md:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-        {/* Left Column: Eyebrow, Bold Headline, Copy, Primary CTA, 3 Proof Items */}
-        <div className="lg:col-span-6 flex flex-col gap-5">
-          <span className="text-xs font-bold tracking-widest text-royal-vivid uppercase">
-            AI ANALYTICS FOR NEET &amp; JEE ACADEMIES
-          </span>
+    <section className="bg-surface-white relative border-b border-border-soft overflow-hidden">
+      {/* Mobile Full-Bleed Editorial Hero (< md): Clear Upper Visual + Lower Headline & Foot CTAs */}
+      <div
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+        className="md:hidden relative bg-surface-white overflow-hidden"
+      >
+        <div className="relative min-h-[max(60svh,530px)] sm:min-h-[560px] px-4 pt-56 pb-5 flex flex-col justify-end">
+          {/* Edge-to-Edge Popping Visual Across Full Top Showcase */}
+          <div
+            onClick={() => (onViewResults ? onViewResults() : onExploreKpis())}
+            className="absolute inset-0 overflow-hidden cursor-pointer"
+          >
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`m-${currentSlide.id}`}
+                initial={{ opacity: 0, scale: 0.96, y: 10 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 1.03, y: -8 }}
+                transition={{ duration: 0.42, ease: SMOOTH_EASE }}
+                className="absolute inset-0"
+              >
+                <img
+                  src={currentSlide.photo}
+                  alt={`${currentSlide.title} — ${currentSlide.eyebrow}`}
+                  className={`w-full h-full object-cover origin-center ${currentSlide.mobileFrameClass}`}
+                />
+              </motion.div>
+            </AnimatePresence>
 
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-ink-primary leading-tight text-balance">
-            Predict Top Ranks.
-            <br />
-            Empower Every Batch.
-          </h1>
-
-          <p className="text-base text-ink-secondary max-w-lg leading-relaxed text-pretty">
-            Turn Sunday OMR &amp; CBT mock tests into instant All-India Rank forecasts, chapter
-            weakness heatmaps, and automated WhatsApp parent briefings built for coaching centers.
-          </p>
-
-          <div className="pt-1 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={onExploreKpis}
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-DEFAULT bg-royal-vivid text-surface-white text-sm font-bold hover:bg-royal-primary transition-colors soft-card-shadow cursor-pointer whitespace-nowrap"
-            >
-              <span>Explore Live KPIs</span>
-              <span className="material-symbols-outlined text-base" aria-hidden="true">
-                arrow_forward
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onOpenReport}
-              className="inline-flex items-center gap-1.5 px-4 py-3.5 rounded-DEFAULT bg-surface-white border border-border-soft text-royal-primary text-sm font-bold hover:border-royal-vivid transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <span className="material-symbols-outlined text-base" aria-hidden="true">
-                upload_file
-              </span>
-              <span>Test Sample OMR CSV</span>
-            </button>
+            {/* Subtle Top Edge & Smooth Bottom Mist Blend */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-surface-white/60 to-transparent pointer-events-none z-10"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-x-0 bottom-0 h-[295px] sm:h-[305px] bg-gradient-to-t from-surface-white via-surface-white/95 via-55% to-transparent pointer-events-none z-10"
+            />
           </div>
 
-          {/* 3-Item Horizontal Proof Strip */}
-          <div className="grid grid-cols-3 gap-4 pt-6 mt-2 border-t border-border-soft max-w-md">
-            <div className="flex items-center gap-2.5">
-              <span className="material-symbols-outlined text-xl text-royal-vivid" aria-hidden="true">
-                domain
-              </span>
-              <div className="flex flex-col">
-                <span className="text-sm font-bold text-ink-primary tabular-nums">140+</span>
-                <span className="text-xs text-ink-secondary">Centers</span>
+          {/* Lower Editorial Typography & Foot CTA Stack Overlapping Bottom Mist */}
+          <div className="relative z-20 flex flex-col items-start gap-2.5 pointer-events-none">
+            <div className="flex items-center gap-2 pointer-events-auto">
+              <div className="flex items-center -space-x-2">
+                {TOP_STUDENTS.map((item, idx) => {
+                  const slideIndex = idx + 1;
+                  const isSelected = activeIndex === slideIndex;
+                  return (
+                    <button
+                      key={`m-top-av-${item.id}`}
+                      type="button"
+                      onClick={() => setActiveIndex(slideIndex)}
+                      aria-label={`Highlight ${item.name} (${item.rank})`}
+                      className={`relative w-6 h-6 rounded-full overflow-hidden ring-2 transition-transform cursor-pointer ${
+                        isSelected
+                          ? 'ring-royal-vivid scale-110 z-10'
+                          : 'ring-surface-white'
+                      }`}
+                    >
+                      <img
+                        src={item.photo}
+                        alt={item.name}
+                        className="w-full h-full object-cover object-[50%_18%]"
+                      />
+                    </button>
+                  );
+                })}
               </div>
+
+              <button
+                type="button"
+                onClick={() => setActiveIndex(0)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-semibold leading-[1.4] tracking-normal shadow-xs transition-colors cursor-pointer ${
+                  activeIndex === 0
+                    ? 'bg-royal-primary text-surface-white'
+                    : 'bg-ink-primary text-surface-white'
+                }`}
+              >
+                <span className="font-bold text-amber-badge tabular-nums">142</span>
+                <span>Top-1K Scholars</span>
+              </button>
             </div>
-            <div className="flex items-center gap-2.5">
-              <span className="material-symbols-outlined text-xl text-royal-vivid" aria-hidden="true">
-                bolt
-              </span>
-              <div className="flex flex-col">
-                <span className="text-sm font-bold text-ink-primary tabular-nums">18 sec</span>
-                <span className="text-xs text-ink-secondary">OMR Sync</span>
-              </div>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <span className="material-symbols-outlined text-xl text-royal-vivid" aria-hidden="true">
-                verified
-              </span>
-              <div className="flex flex-col">
-                <span className="text-sm font-bold text-ink-primary tabular-nums">94.2%</span>
-                <span className="text-xs text-ink-secondary">AIR Accuracy</span>
-              </div>
+
+            <h1 className="type-hero text-ink-primary drop-shadow-[0_1px_14px_rgba(255,255,255,0.96)]">
+              Predict Top Ranks.
+              <br />
+              <span className="text-royal-primary">Empower Every Batch.</span>
+            </h1>
+
+            <p className="text-[15px] font-normal leading-[1.55] tracking-normal text-ink-secondary max-w-[330px]">
+              OMR &amp; CBT telemetry with calibrated AIR forecasts in 18s.
+            </p>
+
+            {/* Comfortable Dual CTA Row Without Crowding Dots */}
+            <div className="w-full pt-1.5 grid grid-cols-2 gap-2.5 pointer-events-auto">
+              <button
+                type="button"
+                onClick={onExploreKpis}
+                className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-royal-vivid text-surface-white text-[14px] font-semibold leading-[1.4] tracking-normal shadow-[0_12px_26px_-8px_rgba(29,78,216,0.55)] cursor-pointer whitespace-nowrap"
+              >
+                <span>Explore Live KPIs</span>
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                  north_east
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={onOpenReport}
+                className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-surface-white border border-border-soft text-ink-primary text-[14px] font-semibold leading-[1.4] tracking-normal shadow-2xs cursor-pointer whitespace-nowrap"
+              >
+                <span className="material-symbols-outlined text-[16px] text-royal-vivid" aria-hidden="true">
+                  upload_file
+                </span>
+                <span>OMR CSV</span>
+              </button>
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Right Column: Bright Mentor Lifestyle Photo + Floating Checklist Card */}
-        <div className="lg:col-span-6 relative flex items-center justify-end">
-          {/* Floating White Checklist Card (Overlapping Left Edge of Photo) */}
-          <div className="hidden sm:flex flex-col gap-3 p-5 rounded-lg bg-surface-white border border-border-soft soft-card-shadow w-60 z-10 -mr-12 relative">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-DEFAULT bg-royal-light text-royal-vivid flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-lg" aria-hidden="true">
-                  analytics
-                </span>
-              </div>
-              <span className="text-xs font-bold text-ink-primary leading-tight">
-                Live Rank
-                <br />
-                Diagnostics
-              </span>
-            </div>
-            <ul className="flex flex-col gap-2 text-xs text-ink-secondary">
-              <li className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-sm text-royal-vivid" aria-hidden="true">
-                  check_circle
-                </span>
-                <span>18s OMR ingestion</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-sm text-royal-vivid" aria-hidden="true">
-                  check_circle
-                </span>
-                <span>AIR Top-1K predictor</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-sm text-royal-vivid" aria-hidden="true">
-                  check_circle
-                </span>
-                <span>Negative-mark audit</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-sm text-royal-vivid" aria-hidden="true">
-                  check_circle
-                </span>
-                <span>WhatsApp parent briefs</span>
-              </li>
-            </ul>
-          </div>
-
-          {/* Bright Lifestyle Photograph */}
-          <div className="w-full max-w-lg rounded-xl overflow-hidden border border-border-soft soft-card-shadow relative bg-surface-white">
-            {!imgError ? (
+      {/* Laptop / Desktop Modern Unified Feathered Hero (>= md) */}
+      <div
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+        className="hidden md:block relative bg-surface-white min-h-[510px] lg:min-h-[545px]"
+      >
+        {/* Seamless Feathered Right-Side Stage: Classroom First -> Top Student Portraits Pop In/Out */}
+        <div
+          onClick={() => (onViewResults ? onViewResults() : onExploreKpis())}
+          className={`absolute inset-y-0 right-0 overflow-hidden cursor-pointer transition-all duration-500 ${
+            currentSlide.isGroupScene ? 'w-[64%] lg:w-[62%]' : 'w-[56%] lg:w-[54%]'
+          }`}
+        >
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={`hero-slide-${currentSlide.id}`}
+              initial={{ opacity: 0, scale: 0.96, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 1.03, y: -10 }}
+              transition={{ duration: 0.45, ease: SMOOTH_EASE }}
+              className="absolute inset-0"
+            >
               <img
-                src={MENTOR_PHOTO_URL}
-                referrerPolicy="no-referrer"
-                onError={() => setImgError(true)}
-                alt="Smiling Indian academic coordinator working on a silver laptop in a bright sunlit institute office"
-                className="w-full h-80 md:h-96 object-cover"
+                src={currentSlide.photo}
+                alt={`${currentSlide.title} — ${currentSlide.eyebrow}`}
+                className={`w-full h-full object-cover ${
+                  currentSlide.isGroupScene ? 'object-center' : 'object-[50%_18%]'
+                }`}
               />
-            ) : (
-              <div className="w-full h-80 md:h-96 bg-gradient-to-br from-royal-light via-surface-subtle to-amber-badge/40 flex flex-col items-center justify-center gap-3 p-8 text-center">
-                <span className="w-14 h-14 rounded-full bg-surface-white text-royal-vivid flex items-center justify-center soft-card-shadow">
-                  <span className="material-symbols-outlined text-3xl" aria-hidden="true">
-                    school
-                  </span>
+            </motion.div>
+          </AnimatePresence>
+
+          {/* Left feather fade seamlessly blending photo into pure white canvas */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-y-0 left-0 w-44 lg:w-64 bg-gradient-to-r from-surface-white via-surface-white/85 to-transparent pointer-events-none z-10"
+          />
+          {/* Top & Bottom subtle white edge blends */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-surface-white/75 to-transparent pointer-events-none z-10"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-surface-white via-surface-white/85 to-transparent pointer-events-none z-10"
+          />
+
+          {/* Seamless Integrated Caption */}
+          <div className="absolute bottom-7 right-8 z-20 text-right pointer-events-none">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`caption-${currentSlide.id}`}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.3, ease: SMOOTH_EASE }}
+                className="flex flex-col items-end gap-0.5"
+              >
+                <span className="type-label-upper text-royal-vivid">
+                  {currentSlide.eyebrow}
                 </span>
-                <p className="text-sm font-bold text-royal-primary">
-                  Sunday OMR &amp; CBT Command Desk
-                </p>
-                <p className="text-xs text-ink-secondary max-w-xs">
-                  Real-time batch diagnostics for 140+ NEET &amp; JEE coaching institutes across India.
-                </p>
-              </div>
-            )}
-            <span className="hidden md:block absolute top-4 right-4 font-script text-xl text-royal-primary bg-surface-white/90 px-3 py-1 rounded-md border border-border-soft">
-              Every Mock Test Counts
-            </span>
+                <span className="type-h4 text-ink-primary leading-tight">
+                  {currentSlide.title}
+                </span>
+                <span className="text-[14px] font-medium text-ink-secondary tabular-nums">
+                  {currentSlide.meta}
+                </span>
+              </motion.div>
+            </AnimatePresence>
           </div>
+        </div>
+
+        {/* Left Foreground Content Column */}
+        <div className="relative z-20 max-w-7xl mx-auto px-6 py-12 lg:py-16 flex items-center justify-between pointer-events-none">
+          <StaggerGrid
+            stagger={0.07}
+            delayChildren={0.02}
+            className="max-w-2xl flex flex-col gap-5 pointer-events-auto"
+          >
+            {/* Overlapping Avatar Stack + Scholar Pill */}
+            <StaggerItem y={14}>
+              <div className="flex items-center gap-3 w-fit">
+                <div className="flex items-center -space-x-2.5">
+                  {TOP_STUDENTS.map((item, idx) => {
+                    const slideIndex = idx + 1;
+                    const isSelected = activeIndex === slideIndex;
+                    return (
+                      <button
+                        key={`top-av-${item.id}`}
+                        type="button"
+                        onClick={() => setActiveIndex(slideIndex)}
+                        aria-label={`Highlight ${item.name} (${item.rank})`}
+                        className={`relative w-9 h-9 rounded-full overflow-hidden ring-2 transition-transform cursor-pointer ${
+                          isSelected
+                            ? 'ring-royal-vivid scale-110 z-10'
+                            : 'ring-surface-white hover:scale-105'
+                        }`}
+                      >
+                        <img
+                          src={item.photo}
+                          alt={item.name}
+                          className="w-full h-full object-cover object-[50%_18%]"
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveIndex(0)}
+                  className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[12px] font-semibold leading-[1.4] shadow-sm transition-colors cursor-pointer ${
+                    activeIndex === 0
+                      ? 'bg-royal-primary text-surface-white'
+                      : 'bg-ink-primary text-surface-white hover:bg-royal-primary'
+                  }`}
+                >
+                  <span className="font-bold text-amber-badge tabular-nums">142</span>
+                  <span>Top-1K AIR Scholars</span>
+                </button>
+              </div>
+            </StaggerItem>
+
+            {/* Editorial Display Headline */}
+            <StaggerItem y={18}>
+              <h1 className="type-hero text-ink-primary text-balance">
+                Predict Top Ranks.
+                <br />
+                <span className="text-royal-primary">Empower Every Batch.</span>
+              </h1>
+            </StaggerItem>
+
+            {/* Concise Subtitle */}
+            <StaggerItem y={16}>
+              <p className="text-[15px] md:text-[16px] text-ink-secondary max-w-lg leading-[1.7] tracking-normal font-normal">
+                Turn Sunday OMR &amp; CBT mock tests into calibrated rank forecasts, NCERT heatmaps,
+                and automated WhatsApp parent briefings.
+              </p>
+            </StaggerItem>
+
+            {/* Rounded Pill CTAs */}
+            <StaggerItem y={14}>
+              <div className="pt-1 flex flex-wrap items-center gap-3">
+                <motion.button
+                  type="button"
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={{ duration: 0.2, ease: SMOOTH_EASE }}
+                  onClick={onExploreKpis}
+                  className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-royal-vivid text-surface-white text-[14px] font-semibold leading-[1.4] tracking-normal hover:bg-royal-primary transition-colors shadow-[0_12px_28px_-8px_rgba(29,78,216,0.5)] cursor-pointer whitespace-nowrap"
+                >
+                  <span>Explore Live KPIs</span>
+                  <span className="material-symbols-outlined text-base" aria-hidden="true">
+                    north_east
+                  </span>
+                </motion.button>
+
+                <motion.button
+                  type="button"
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={{ duration: 0.2, ease: SMOOTH_EASE }}
+                  onClick={onOpenReport}
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-surface-white/95 border border-border-soft text-ink-primary text-[14px] font-semibold leading-[1.4] tracking-normal hover:border-royal-vivid hover:text-royal-primary transition-colors shadow-xs cursor-pointer whitespace-nowrap"
+                >
+                  <span className="material-symbols-outlined text-base text-royal-vivid" aria-hidden="true">
+                    upload_file
+                  </span>
+                  <span>Test Sample OMR CSV</span>
+                </motion.button>
+              </div>
+            </StaggerItem>
+
+            {/* Clean Editorial Bottom Metrics Strip */}
+            <StaggerItem y={14}>
+              <div className="flex items-center gap-8 pt-6 mt-2 border-t border-border-soft/80 max-w-lg">
+                <div className="flex flex-col">
+                  <span className="type-stat text-ink-primary">
+                    140+
+                  </span>
+                  <span className="text-[12px] font-medium leading-[1.4] text-ink-secondary">Partner centers</span>
+                </div>
+
+                <div className="h-9 w-px bg-border-soft" aria-hidden="true" />
+
+                <div className="flex flex-col">
+                  <span className="type-stat text-ink-primary">
+                    18 sec
+                  </span>
+                  <span className="text-[12px] font-medium leading-[1.4] text-ink-secondary">OMR sync time</span>
+                </div>
+
+                <div className="h-9 w-px bg-border-soft" aria-hidden="true" />
+
+                <div className="flex flex-col">
+                  <span className="type-stat text-emerald-pos">
+                    94.2%
+                  </span>
+                  <span className="text-[12px] font-medium leading-[1.4] text-ink-secondary">AIR accuracy</span>
+                </div>
+              </div>
+            </StaggerItem>
+          </StaggerGrid>
         </div>
       </div>
     </section>

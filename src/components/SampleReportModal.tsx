@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { COHORT_DATA, CohortId, SAMPLE_OMR_CSV } from '../data/takshilaData';
+import { useTakshila } from '../context/TakshilaContext';
+import { SAMPLE_OMR_CSV } from '../data/takshilaData';
+import { api } from '../lib/api';
+import type { CohortId, ParsedOmrRow } from '../types/takshila';
 
 interface SampleReportModalProps {
   isOpen: boolean;
@@ -10,19 +13,6 @@ interface SampleReportModalProps {
 }
 
 type ReportTab = 'rank-forecast' | 'ncert-heatmap' | 'whatsapp-brief' | 'omr-csv';
-
-interface ParsedOmrRow {
-  rollNo: string;
-  studentName: string;
-  batch: string;
-  correct: number;
-  wrong: number;
-  unattempted: number;
-  netScore: number;
-  negativeDrag: number;
-  weakChapter: string;
-  band: string;
-}
 
 function parseOmrCsvText(csvText: string): ParsedOmrRow[] {
   const lines = csvText
@@ -76,6 +66,7 @@ export const SampleReportModal: React.FC<SampleReportModalProps> = ({
   onClose,
   onBookDemo,
 }) => {
+  const { cohorts } = useTakshila();
   const [activeTab, setActiveTab] = useState<ReportTab>('rank-forecast');
   const [csvRows, setCsvRows] = useState<ParsedOmrRow[]>(() => parseOmrCsvText(SAMPLE_OMR_CSV));
   const [csvStatus, setCsvStatus] = useState('Loaded Sankalp Sunday Grand Test OMR CSV (5 sample rows)');
@@ -96,22 +87,33 @@ export const SampleReportModal: React.FC<SampleReportModalProps> = ({
 
   if (!isOpen) return null;
 
-  const cohort = COHORT_DATA[activeCohort];
+  const cohort = cohorts[activeCohort];
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = (ev) => {
+    reader.onload = async (ev) => {
       const text = String(ev.target?.result ?? '');
-      const parsed = parseOmrCsvText(text);
-      if (parsed.length > 0) {
-        setCsvRows(parsed);
-        setCsvStatus(`Ingested "${file.name}" (${parsed.length} student OMR records) in 0.14s`);
-      } else {
-        setCsvStatus(
-          'Could not parse rows. Expected columns: roll_no,student_name,batch,correct,wrong,unattempted,weak_chapter',
-        );
+      try {
+        const res = await api.uploadOmrCsv({
+          csvText: text,
+          cohortId: activeCohort,
+          filename: file.name,
+          batchName: cohort.batchName,
+        });
+        setCsvRows(res.batch.rows);
+        setCsvStatus(`Saved "${file.name}" to Supabase (${res.batch.totalStudents} records · Batch ${res.batch.id})`);
+      } catch {
+        const parsed = parseOmrCsvText(text);
+        if (parsed.length > 0) {
+          setCsvRows(parsed);
+          setCsvStatus(`Ingested "${file.name}" (${parsed.length} student OMR records)`);
+        } else {
+          setCsvStatus(
+            'Could not parse rows. Expected columns: roll_no,student_name,batch,correct,wrong,unattempted,weak_chapter',
+          );
+        }
       }
     };
     reader.readAsText(file);
@@ -155,7 +157,7 @@ export const SampleReportModal: React.FC<SampleReportModalProps> = ({
                       : 'text-ink-secondary hover:text-royal-primary font-semibold'
                   }`}
                 >
-                  {COHORT_DATA[id].tag}
+                  {cohorts[id].tag}
                 </button>
               ))}
             </div>

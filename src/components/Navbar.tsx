@@ -1,6 +1,11 @@
-import React, { useMemo, useState } from 'react';
-import { COHORT_DATA, CohortId, CORE_MODULES } from '../data/takshilaData';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useTakshila } from '../context/TakshilaContext';
+import { CORE_MODULES } from '../data/takshilaData';
+import { api, SearchResultItem } from '../lib/api';
 import { PageRoute } from '../router';
+import type { CohortId } from '../types/takshila';
+import { SMOOTH_EASE } from './MotionPrimitives';
 
 interface NavbarProps {
   currentRoute: PageRoute;
@@ -18,11 +23,75 @@ interface SearchItem {
   action: () => void;
 }
 
-const NAV_LINKS: Array<{ route: PageRoute; label: string }> = [
-  { route: '/modules', label: 'Modules' },
-  { route: '/kpi-studio', label: 'KPI Studio' },
-  { route: '/academies', label: 'Academies' },
-  { route: '/pricing', label: 'Pricing' },
+interface DropdownOption {
+  route: PageRoute;
+  label: string;
+  description: string;
+  icon: string;
+  cohortId?: CohortId;
+}
+
+const COURSES_ITEMS: DropdownOption[] = [
+  {
+    route: '/courses',
+    label: 'All Exam Tracks',
+    description: 'Compare NEET UG, JEE Main & JEE Advanced analytics',
+    icon: 'grid_view',
+  },
+  {
+    route: '/courses/neet',
+    label: 'NEET UG Track',
+    description: '720-mark OMR & 97-unit NCERT Biology/Chem/Phy map',
+    icon: 'biotech',
+    cohortId: 'neet',
+  },
+  {
+    route: '/courses/jee-main',
+    label: 'JEE Main CBT Track',
+    description: 'NTA shift-normalized percentile & speed telemetry',
+    icon: 'calculate',
+    cohortId: 'jee-main',
+  },
+  {
+    route: '/courses/jee-adv',
+    label: 'JEE Advanced Track',
+    description: 'Paper 1 + 2 partial-marking (+4/-2) & stamina engine',
+    icon: 'psychology',
+    cohortId: 'jee-adv',
+  },
+  {
+    route: '/modules',
+    label: '8 Diagnostic Modules',
+    description: 'AIR Predictor, OMR Vision, Guess Audit & HOD Drills',
+    icon: 'hub',
+  },
+];
+
+const RESOURCES_ITEMS: DropdownOption[] = [
+  {
+    route: '/kpi-studio',
+    label: 'Live KPI Studio',
+    description: 'Interactive student forecasts, heatmaps & OMR CSV scorer',
+    icon: 'analytics',
+  },
+  {
+    route: '/resources',
+    label: 'OMR Templates & Guides',
+    description: 'Download 7-column OMR CSV schema & scoring playbooks',
+    icon: 'description',
+  },
+  {
+    route: '/pricing',
+    label: 'Pricing & ROI Calculator',
+    description: 'Academy plans & weekly counselor hours-saved estimator',
+    icon: 'payments',
+  },
+  {
+    route: '/console',
+    label: 'Director & HOD Console',
+    description: 'Manage OMR archives, HOD drills, WhatsApp logs & leads',
+    icon: 'admin_panel_settings',
+  },
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -33,15 +102,81 @@ export const Navbar: React.FC<NavbarProps> = ({
   onSelectKpi,
   onSelectModule,
 }) => {
+  const { user, cohorts, logout } = useTakshila();
   const [query, setQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState<'courses' | 'resources' | null>(null);
+  const [mobileExpanded, setMobileExpanded] = useState<'courses' | 'resources' | null>(null);
+  const [remoteResults, setRemoteResults] = useState<SearchResultItem[] | null>(null);
+  const navRef = useRef<HTMLDivElement>(null);
 
-  const searchItems: SearchItem[] = useMemo(() => {
+  const isCoursesActive =
+    currentRoute === '/courses' ||
+    currentRoute.startsWith('/courses/') ||
+    currentRoute === '/modules';
+
+  const isResourcesActive =
+    currentRoute === '/resources' ||
+    currentRoute === '/kpi-studio' ||
+    currentRoute === '/pricing' ||
+    currentRoute === '/console';
+
+  const isResultsActive = currentRoute === '/results' || currentRoute === '/academies';
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setOpenDropdown(null);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpenDropdown(null);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (!trimmed) {
+      setRemoteResults(null);
+      return;
+    }
+
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      try {
+        const res = await api.search(trimmed);
+        if (!cancelled) {
+          setRemoteResults(res.results);
+        }
+      } catch {
+        if (!cancelled) {
+          setRemoteResults(null);
+        }
+      }
+    }, 150);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [query]);
+
+  const localSearchItems: SearchItem[] = useMemo(() => {
     const items: SearchItem[] = [];
 
     (['neet', 'jee-main', 'jee-adv'] as CohortId[]).forEach((cohortId) => {
-      const cohort = COHORT_DATA[cohortId];
+      const cohort = cohorts[cohortId];
+      if (!cohort) return;
       items.push({
         id: `cohort-${cohortId}`,
         label: `${cohort.tag} — ${cohort.batchName}`,
@@ -68,56 +203,264 @@ export const Navbar: React.FC<NavbarProps> = ({
 
     items.push(
       {
-        id: 'nav-academies',
-        label: 'Partner Academies & Kota Case Studies',
-        category: 'Academies',
-        action: () => onNavigate('/academies'),
+        id: 'nav-about',
+        label: 'About Takshila IQ',
+        category: 'About',
+        action: () => onNavigate('/about'),
       },
+      {
+        id: 'nav-results',
+        label: 'Verified Academy Results & Case Studies',
+        category: 'Results',
+        action: () => onNavigate('/results'),
+      },
+      ...(user
+        ? [
+          {
+            id: 'nav-resources',
+            label: 'OMR Templates & Playbooks',
+            category: 'Resources',
+            action: () => onNavigate('/resources'),
+          },
+        ]
+        : []),
       {
         id: 'nav-pricing',
         label: 'Institute Plans & ROI Calculator',
         category: 'Pricing',
         action: () => onNavigate('/pricing'),
       },
+      {
+        id: 'nav-contact',
+        label: 'Contact & Schedule Sunday Audit',
+        category: 'Contact',
+        action: () => onNavigate('/contact'),
+      },
     );
 
     return items;
-  }, [onNavigate, onSelectCohort, onSelectKpi, onSelectModule]);
+}, [cohorts, user, onNavigate, onSelectCohort, onSelectKpi, onSelectModule]);
 
-  const filteredItems = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return [];
-    return searchItems
-      .filter(
-        (item) =>
-          item.label.toLowerCase().includes(q) || item.category.toLowerCase().includes(q),
-      )
-      .slice(0, 6);
-  }, [query, searchItems]);
+const filteredItems: SearchItem[] = useMemo(() => {
+  if (remoteResults) {
+    return remoteResults
+      .filter((item) => Boolean(user) || item.route !== '/resources')
+      .map((item) => ({
+        id: item.id,
+        label: item.label,
+        category: item.category,
+        action: () => {
+          if (item.cohortId) onSelectCohort(item.cohortId);
+          if (item.moduleId) onSelectModule(item.moduleId);
+          if (typeof item.linkedKpiIndex === 'number') onSelectKpi(item.linkedKpiIndex);
+          onNavigate(item.route);
+        },
+      }));
+  }
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter' && filteredItems.length > 0) {
-      e.preventDefault();
-      filteredItems[0].action();
-      setQuery('');
-      setSearchFocused(false);
-    } else if (e.key === 'Escape') {
-      setSearchFocused(false);
-    }
-  };
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+  return localSearchItems
+    .filter(
+      (item) =>
+        item.label.toLowerCase().includes(q) || item.category.toLowerCase().includes(q),
+    )
+    .slice(0, 6);
+}, [remoteResults, query, localSearchItems, onNavigate, onSelectCohort, onSelectKpi, onSelectModule]);
 
-  const handleNavClick = (route: PageRoute) => {
-    onNavigate(route);
-    setMobileMenuOpen(false);
-  };
+const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  if (e.key === 'Enter' && filteredItems.length > 0) {
+    e.preventDefault();
+    filteredItems[0].action();
+    setQuery('');
+    setSearchFocused(false);
+  } else if (e.key === 'Escape') {
+    setSearchFocused(false);
+  }
+};
 
-  return (
-    <header className="sticky top-0 z-40 bg-surface-white/95 backdrop-blur-sm border-b border-border-soft">
-      <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-8">
+const handleNavClick = (route: PageRoute, cohortId?: CohortId) => {
+  if (cohortId) onSelectCohort(cohortId);
+  onNavigate(route);
+  setOpenDropdown(null);
+  setMobileMenuOpen(false);
+};
+
+const handleLogout = async () => {
+  await logout();
+  if (currentRoute === '/console') {
+    onNavigate('/');
+  }
+};
+
+const linkClass = (active: boolean) =>
+  `text-[14px] lg:text-[15px] font-semibold tracking-normal transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 inline-flex items-center gap-0.5 cursor-pointer ${active
+    ? 'text-royal-primary border-royal-vivid'
+    : 'text-ink-secondary hover:text-royal-primary border-transparent'
+  }`;
+
+return (
+    <header
+      ref={navRef}
+      className="sticky top-0 z-40 w-full max-w-full bg-surface-white/95 backdrop-blur-sm border-b border-border-soft"
+    >
+      {/* Mobile Editorial Header (< lg) */}
+      <div className="lg:hidden px-5 py-3 flex flex-col gap-2">
+        <div className="flex items-center justify-between gap-2">
           <a
-            href="#/"
+            href="/"
             onClick={(e) => {
+              e.preventDefault();
+              handleNavClick('/');
+            }}
+            className="flex flex-col min-w-0"
+          >
+            <span className="text-[18px] font-extrabold tracking-tight uppercase text-ink-primary leading-tight">
+              Takshila IQ
+            </span>
+            <span className="text-[10px] font-semibold tracking-[0.8px] text-ink-secondary uppercase">
+              NEET &amp; JEE ANALYTICS
+            </span>
+          </a>
+
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={() => setMobileSearchOpen((prev) => !prev)}
+              aria-label="Toggle search"
+              aria-expanded={mobileSearchOpen}
+              className="w-9 h-9 rounded-full flex items-center justify-center text-ink-primary hover:bg-surface-subtle transition-colors cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                search
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                user ? handleNavClick('/console') : onOpenModal('Director Login', 'login')
+              }
+              aria-label={user ? 'Open Director Console' : 'Director Sign In'}
+              className="relative w-9 h-9 rounded-full flex items-center justify-center text-ink-primary hover:bg-surface-subtle transition-colors cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                {user ? 'admin_panel_settings' : 'person'}
+              </span>
+              {user && (
+                <span
+                  className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-emerald-pos"
+                  aria-hidden="true"
+                />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileMenuOpen}
+              className="w-9 h-9 rounded-full flex items-center justify-center text-ink-primary hover:bg-surface-subtle transition-colors cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-[21px]" aria-hidden="true">
+                {mobileMenuOpen ? 'close' : 'menu'}
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {/* Expandable Mobile Search Bar */}
+        <AnimatePresence>
+          {mobileSearchOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.18, ease: SMOOTH_EASE }}
+              className="overflow-visible relative"
+            >
+              <div className="flex items-center gap-2 pt-1">
+                <div className="flex-1 flex items-center gap-2 px-3.5 py-2 rounded-full bg-surface-subtle border border-border-soft focus-within:border-royal-vivid focus-within:bg-surface-white transition-colors">
+                  <span
+                    className="material-symbols-outlined text-base text-ink-secondary"
+                    aria-hidden="true"
+                  >
+                    search
+                  </span>
+                  <input
+                    type="text"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    onFocus={() => setSearchFocused(true)}
+                    onBlur={() => setTimeout(() => setSearchFocused(false), 180)}
+                    onKeyDown={handleKeyDown}
+                    aria-label="Search NEET, JEE, or OMR KPIs"
+                    placeholder="Search NEET, JEE, courses & KPIs..."
+                    className="w-full bg-transparent border-0 p-0 text-xs text-ink-primary placeholder:text-ink-secondary focus:outline-none focus:ring-0"
+                  />
+                  {query && (
+                    <button
+                      type="button"
+                      aria-label="Clear search"
+                      onClick={() => setQuery('')}
+                      className="text-ink-secondary hover:text-ink-primary cursor-pointer"
+                    >
+                      <span className="material-symbols-outlined text-sm" aria-hidden="true">
+                        close
+                      </span>
+                    </button>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onOpenModal('Book Academy Demo', 'demo')}
+                  className="px-3.5 py-2 rounded-full bg-royal-primary text-surface-white text-[11px] font-bold whitespace-nowrap cursor-pointer"
+                >
+                  Book Demo
+                </button>
+              </div>
+
+              {searchFocused && query.trim().length > 0 && (
+                <div className="absolute left-0 right-0 top-full mt-1.5 rounded-xl bg-surface-white border border-border-soft soft-card-shadow py-1.5 z-50">
+                  {filteredItems.length > 0 ? (
+                    filteredItems.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          item.action();
+                          setQuery('');
+                          setSearchFocused(false);
+                          setMobileSearchOpen(false);
+                        }}
+                        className="w-full px-3.5 py-2 text-left hover:bg-royal-light/60 flex items-center justify-between gap-2 transition-colors cursor-pointer"
+                      >
+                        <span className="text-xs font-semibold text-ink-primary truncate">
+                          {item.label}
+                        </span>
+                        <span className="text-[11px] text-royal-vivid whitespace-nowrap shrink-0">
+                          {item.category}
+                        </span>
+                      </button>
+                    ))
+                  ) : (
+                    <div className="px-3.5 py-2.5 text-xs text-ink-secondary">
+                      No matching KPI or exam track found.
+                    </div>
+                  )}
+                </div>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* Desktop Header (>= lg) */}
+      <div className="hidden lg:flex max-w-7xl mx-auto px-6 h-16 items-center justify-between gap-4">
+        <div className="flex items-center gap-7">
+          <a
+            href="/"
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
               e.preventDefault();
               handleNavClick('/');
             }}
@@ -131,39 +474,238 @@ export const Navbar: React.FC<NavbarProps> = ({
                 school
               </span>
             </div>
-            <span className="text-lg font-extrabold tracking-tight text-royal-primary whitespace-nowrap">
+            <span className="font-sans text-lg font-extrabold tracking-tight text-royal-primary whitespace-nowrap">
               Takshila IQ
             </span>
           </a>
 
-          <nav aria-label="Primary" className="hidden lg:flex items-center gap-6">
-            {NAV_LINKS.map((link) => {
-              const isActive = currentRoute === link.route;
-              return (
-                <a
-                  key={link.route}
-                  href={`#${link.route}`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNavClick(link.route);
-                  }}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={`text-sm transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
-                    isActive
-                      ? 'font-bold text-royal-primary border-royal-vivid'
-                      : 'font-medium text-ink-secondary hover:text-royal-primary border-transparent'
+          {/* Primary Desktop Navigation: Home, About, Courses ▾, Results, Resources ▾, Contact */}
+          <nav aria-label="Primary" className="hidden lg:flex items-center gap-5">
+            <a
+              href="/"
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                handleNavClick('/');
+              }}
+              aria-current={currentRoute === '/' ? 'page' : undefined}
+              className={linkClass(currentRoute === '/')}
+            >
+              Home
+            </a>
+
+            <a
+              href="/about"
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                handleNavClick('/about');
+              }}
+              aria-current={currentRoute === '/about' ? 'page' : undefined}
+              className={linkClass(currentRoute === '/about')}
+            >
+              About
+            </a>
+
+            {/* Courses ▾ Dropdown */}
+            <div
+              className="relative"
+              onMouseEnter={() => setOpenDropdown('courses')}
+              onMouseLeave={() => setOpenDropdown((prev) => (prev === 'courses' ? null : prev))}
+            >
+              <button
+                type="button"
+                aria-expanded={openDropdown === 'courses'}
+                aria-haspopup="menu"
+                onClick={() =>
+                  setOpenDropdown((prev) => (prev === 'courses' ? null : 'courses'))
+                }
+                className={linkClass(isCoursesActive)}
+              >
+                <span>Courses</span>
+                <span
+                  className={`material-symbols-outlined text-base transition-transform ${
+                    openDropdown === 'courses' ? 'rotate-180' : ''
                   }`}
+                  aria-hidden="true"
                 >
-                  {link.label}
-                </a>
-              );
-            })}
+                  expand_more
+                </span>
+              </button>
+
+              <AnimatePresence>
+                {openDropdown === 'courses' && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 4 }}
+                    transition={{ duration: 0.16, ease: SMOOTH_EASE }}
+                    role="menu"
+                    className="absolute left-0 top-full pt-2 w-80 z-50"
+                  >
+                    <div className="p-2 rounded-lg bg-surface-white border border-border-soft soft-card-shadow flex flex-col gap-0.5">
+                      {COURSES_ITEMS.map((item) => {
+                        const isItemActive = currentRoute === item.route;
+                        return (
+                          <a
+                            key={item.route}
+                            href={item.route}
+                            role="menuitem"
+                            onClick={(e) => {
+                              if (
+                                e.metaKey ||
+                                e.ctrlKey ||
+                                e.shiftKey ||
+                                e.altKey ||
+                                e.button !== 0
+                              ) {
+                                return;
+                              }
+                              e.preventDefault();
+                              handleNavClick(item.route, item.cohortId);
+                            }}
+                            className={`flex items-start gap-3 p-2.5 rounded-DEFAULT transition-colors ${
+                              isItemActive
+                                ? 'bg-royal-light text-royal-primary'
+                                : 'hover:bg-surface-subtle text-ink-primary'
+                            }`}
+                          >
+                            <span className="w-8 h-8 rounded-DEFAULT bg-royal-light/80 text-royal-vivid flex items-center justify-center shrink-0 mt-0.5">
+                              <span className="material-symbols-outlined text-base" aria-hidden="true">
+                                {item.icon}
+                              </span>
+                            </span>
+                            <div className="flex flex-col">
+                              <span className="text-xs font-bold">{item.label}</span>
+                              <span className="text-[11px] text-ink-secondary leading-snug">
+                                {item.description}
+                              </span>
+                            </div>
+                          </a>
+                        );
+                      })}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            <a
+              href="/results"
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                handleNavClick('/results');
+              }}
+              aria-current={isResultsActive ? 'page' : undefined}
+              className={linkClass(isResultsActive)}
+            >
+              Results
+            </a>
+
+            {/* Resources ▾ Dropdown (shown after sign-in) */}
+            {user && (
+              <div
+                className="relative"
+                onMouseEnter={() => setOpenDropdown('resources')}
+                onMouseLeave={() => setOpenDropdown((prev) => (prev === 'resources' ? null : prev))}
+              >
+                <button
+                  type="button"
+                  aria-expanded={openDropdown === 'resources'}
+                  aria-haspopup="menu"
+                  onClick={() =>
+                    setOpenDropdown((prev) => (prev === 'resources' ? null : 'resources'))
+                  }
+                  className={linkClass(isResourcesActive)}
+                >
+                  <span>Resources</span>
+                  <span
+                    className={`material-symbols-outlined text-base transition-transform ${
+                      openDropdown === 'resources' ? 'rotate-180' : ''
+                    }`}
+                    aria-hidden="true"
+                  >
+                    expand_more
+                  </span>
+                </button>
+
+                <AnimatePresence>
+                  {openDropdown === 'resources' && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 4 }}
+                      transition={{ duration: 0.16, ease: SMOOTH_EASE }}
+                      role="menu"
+                      className="absolute left-0 top-full pt-2 w-80 z-50"
+                    >
+                      <div className="p-2 rounded-lg bg-surface-white border border-border-soft soft-card-shadow flex flex-col gap-0.5">
+                        {RESOURCES_ITEMS.map((item) => {
+                          const isItemActive = currentRoute === item.route;
+                          return (
+                            <a
+                              key={item.route}
+                              href={item.route}
+                              role="menuitem"
+                              onClick={(e) => {
+                                if (
+                                  e.metaKey ||
+                                  e.ctrlKey ||
+                                  e.shiftKey ||
+                                  e.altKey ||
+                                  e.button !== 0
+                                ) {
+                                  return;
+                                }
+                                e.preventDefault();
+                                handleNavClick(item.route);
+                              }}
+                              className={`flex items-start gap-3 p-2.5 rounded-DEFAULT transition-colors ${
+                                isItemActive
+                                  ? 'bg-royal-light text-royal-primary'
+                                  : 'hover:bg-surface-subtle text-ink-primary'
+                              }`}
+                            >
+                              <span className="w-8 h-8 rounded-DEFAULT bg-royal-light/80 text-royal-vivid flex items-center justify-center shrink-0 mt-0.5">
+                                <span className="material-symbols-outlined text-base" aria-hidden="true">
+                                  {item.icon}
+                                </span>
+                              </span>
+                              <div className="flex flex-col">
+                                <span className="text-xs font-bold">{item.label}</span>
+                                <span className="text-[11px] text-ink-secondary leading-snug">
+                                  {item.description}
+                                </span>
+                              </div>
+                            </a>
+                          );
+                        })}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            )}
+
+            <a
+              href="/contact"
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                handleNavClick('/contact');
+              }}
+              aria-current={currentRoute === '/contact' ? 'page' : undefined}
+              className={linkClass(currentRoute === '/contact')}
+            >
+              Contact
+            </a>
           </nav>
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="relative hidden md:block">
-            <div className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-surface-subtle border border-border-soft w-64 focus-within:border-royal-vivid focus-within:bg-surface-white transition-colors">
+          <div className="relative hidden xl:block">
+            <div className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-surface-subtle border border-border-soft w-56 focus-within:border-royal-vivid focus-within:bg-surface-white transition-colors">
               <span
                 className="material-symbols-outlined text-base text-ink-secondary"
                 aria-hidden="true"
@@ -178,7 +720,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onBlur={() => setTimeout(() => setSearchFocused(false), 180)}
                 onKeyDown={handleKeyDown}
                 aria-label="Search NEET or JEE analytics"
-                placeholder="Search NEET, JEE, or OMR KPIs..."
+                placeholder="Search NEET, JEE, or KPIs..."
                 className="w-full bg-transparent border-0 p-0 text-xs text-ink-primary placeholder:text-ink-secondary focus:outline-none focus:ring-0"
               />
               {query && (
@@ -227,18 +769,40 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={() => onOpenModal('Director Login', 'login')}
-            className="hidden sm:inline-flex px-3 py-2 text-sm font-semibold text-ink-primary hover:text-royal-primary transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            Log in
-          </button>
+          {user ? (
+            <div className="hidden sm:flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => handleNavClick('/console')}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-DEFAULT bg-royal-light text-royal-primary text-xs font-bold hover:bg-royal-vivid hover:text-surface-white transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-sm" aria-hidden="true">
+                  admin_panel_settings
+                </span>
+                <span>{user.academyName.split(' ')[0]} Console</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleLogout()}
+                className="px-2.5 py-1.5 text-xs font-semibold text-ink-secondary hover:text-rose-700 transition-colors whitespace-nowrap cursor-pointer"
+              >
+                Sign out
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onOpenModal('Director Login', 'login')}
+              className="hidden sm:inline-flex px-3 py-2 text-[14px] lg:text-[15px] font-semibold tracking-normal text-ink-primary hover:text-royal-primary transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Log in
+            </button>
+          )}
 
           <button
             type="button"
             onClick={() => onOpenModal('Book Academy Demo', 'demo')}
-            className="px-4 py-2 rounded-DEFAULT bg-royal-vivid text-surface-white text-sm font-semibold hover:bg-royal-primary transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="px-5 py-2 rounded-full bg-royal-vivid text-surface-white text-[14px] font-semibold leading-[1.4] tracking-normal shadow-[0_10px_22px_-8px_rgba(29,78,216,0.45)] hover:bg-royal-primary transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             Book Demo
           </button>
@@ -255,39 +819,144 @@ export const Navbar: React.FC<NavbarProps> = ({
             </span>
           </button>
         </div>
-      </div>
+      </div >
 
-      {/* Mobile Navigation Drawer */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-border-soft bg-surface-white px-6 py-4 flex flex-col gap-2">
+  {/* Mobile Navigation Drawer */ }
+  <AnimatePresence>
+{
+  mobileMenuOpen && (
+    <motion.div
+      initial={{ opacity: 0, height: 0 }}
+      animate={{ opacity: 1, height: 'auto' }}
+      exit={{ opacity: 0, height: 0 }}
+      transition={{ duration: 0.2, ease: SMOOTH_EASE }}
+      className="lg:hidden overflow-hidden border-t border-border-soft bg-surface-white"
+    >
+      <div className="px-6 py-4 flex flex-col gap-1.5">
+        <button
+          type="button"
+          onClick={() => handleNavClick('/')}
+          className={`w-full text-left px-3 py-2 rounded-DEFAULT text-[14px] font-semibold tracking-normal cursor-pointer ${currentRoute === '/'
+              ? 'bg-royal-light text-royal-primary'
+              : 'text-ink-secondary hover:bg-surface-subtle'
+            }`}
+        >
+          Home
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleNavClick('/about')}
+          className={`w-full text-left px-3 py-2 rounded-DEFAULT text-[14px] font-semibold tracking-normal cursor-pointer ${currentRoute === '/about'
+              ? 'bg-royal-light text-royal-primary'
+              : 'text-ink-secondary hover:bg-surface-subtle'
+            }`}
+        >
+          About
+        </button>
+
+        {/* Mobile Courses Accordion */}
+        <div>
           <button
             type="button"
-            onClick={() => handleNavClick('/')}
-            className={`w-full text-left px-3 py-2 rounded-DEFAULT text-sm cursor-pointer ${
-              currentRoute === '/'
-                ? 'bg-royal-light text-royal-primary font-bold'
-                : 'text-ink-secondary hover:bg-surface-subtle font-medium'
-            }`}
+            onClick={() =>
+              setMobileExpanded((prev) => (prev === 'courses' ? null : 'courses'))
+            }
+            className={`w-full flex items-center justify-between px-3 py-2 rounded-DEFAULT text-[14px] font-semibold tracking-normal cursor-pointer ${isCoursesActive
+                ? 'bg-royal-light text-royal-primary'
+                : 'text-ink-secondary hover:bg-surface-subtle'
+              }`}
           >
-            Home
+            <span>Courses</span>
+            <span className="material-symbols-outlined text-base" aria-hidden="true">
+              {mobileExpanded === 'courses' ? 'expand_less' : 'expand_more'}
+            </span>
           </button>
-          {NAV_LINKS.map((link) => {
-            const isActive = currentRoute === link.route;
-            return (
-              <button
-                key={link.route}
-                type="button"
-                onClick={() => handleNavClick(link.route)}
-                className={`w-full text-left px-3 py-2 rounded-DEFAULT text-sm cursor-pointer ${
-                  isActive
-                    ? 'bg-royal-light text-royal-primary font-bold'
-                    : 'text-ink-secondary hover:bg-surface-subtle font-medium'
+          {mobileExpanded === 'courses' && (
+            <div className="pl-4 py-1 flex flex-col gap-1">
+              {COURSES_ITEMS.map((item) => (
+                <button
+                  key={item.route}
+                  type="button"
+                  onClick={() => handleNavClick(item.route, item.cohortId)}
+                  className="w-full text-left px-3 py-1.5 rounded-DEFAULT text-[13px] font-semibold text-ink-secondary hover:text-royal-primary hover:bg-surface-subtle cursor-pointer"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => handleNavClick('/results')}
+          className={`w-full text-left px-3 py-2 rounded-DEFAULT text-[14px] font-semibold tracking-normal cursor-pointer ${isResultsActive
+              ? 'bg-royal-light text-royal-primary'
+              : 'text-ink-secondary hover:bg-surface-subtle'
+            }`}
+        >
+          Results
+        </button>
+
+        {/* Mobile Resources Accordion (shown after sign-in) */}
+        {user && (
+          <div>
+            <button
+              type="button"
+              onClick={() =>
+                setMobileExpanded((prev) => (prev === 'resources' ? null : 'resources'))
+              }
+              className={`w-full flex items-center justify-between px-3 py-2 rounded-DEFAULT text-[14px] font-semibold tracking-normal cursor-pointer ${isResourcesActive
+                  ? 'bg-royal-light text-royal-primary'
+                  : 'text-ink-secondary hover:bg-surface-subtle'
                 }`}
-              >
-                {link.label}
-              </button>
-            );
-          })}
+            >
+              <span>Resources</span>
+              <span className="material-symbols-outlined text-base" aria-hidden="true">
+                {mobileExpanded === 'resources' ? 'expand_less' : 'expand_more'}
+              </span>
+            </button>
+            {mobileExpanded === 'resources' && (
+              <div className="pl-4 py-1 flex flex-col gap-1">
+                {RESOURCES_ITEMS.map((item) => (
+                  <button
+                    key={item.route}
+                    type="button"
+                    onClick={() => handleNavClick(item.route)}
+                    className="w-full text-left px-3 py-1.5 rounded-DEFAULT text-[13px] font-semibold text-ink-secondary hover:text-royal-primary hover:bg-surface-subtle cursor-pointer"
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        <button
+          type="button"
+          onClick={() => handleNavClick('/contact')}
+          className={`w-full text-left px-3 py-2 rounded-DEFAULT text-[14px] font-semibold tracking-normal cursor-pointer ${currentRoute === '/contact'
+              ? 'bg-royal-light text-royal-primary'
+              : 'text-ink-secondary hover:bg-surface-subtle'
+            }`}
+        >
+          Contact
+        </button>
+
+        {user ? (
+          <button
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              void handleLogout();
+            }}
+            className="sm:hidden w-full text-left px-3 py-2 rounded-DEFAULT text-sm font-semibold text-rose-700 hover:bg-rose-50 cursor-pointer"
+          >
+            Sign out ({user.directorName})
+          </button>
+        ) : (
           <button
             type="button"
             onClick={() => {
@@ -298,8 +967,12 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             Director Log in
           </button>
-        </div>
-      )}
-    </header>
+        )}
+      </div>
+    </motion.div>
+  )
+}
+      </AnimatePresence >
+    </header >
   );
 };
