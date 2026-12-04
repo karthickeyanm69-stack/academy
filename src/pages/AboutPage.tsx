@@ -1,7 +1,8 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { ImpactStatsBanner } from '../components/ImpactStatsBanner';
-import { Reveal, SMOOTH_EASE, StaggerGrid, StaggerItem } from '../components/MotionPrimitives';
+import { Reveal, StaggerGrid, StaggerItem } from '../components/MotionPrimitives';
+import { CORE_VALUES, MISSION_POINTS } from '../data/velAcademyData';
 import type { PageRoute } from '../router';
 
 interface AboutPageProps {
@@ -9,209 +10,149 @@ interface AboutPageProps {
   onOpenModal: (source: string) => void;
 }
 
-const PILLARS = [
-  {
-    icon: 'speed',
-    title: 'Zero-Spreadsheet Academic Ops',
-    description:
-      'Replace two days of post-Sunday Excel pivots with 18-second OMR & CBT ingestion, instant rank projections, and automated HOD drill queues.',
-  },
-  {
-    icon: 'verified',
-    title: '4.2M+ Historical NTA Curves',
-    description:
-      'Every rank prediction and borderline cutoff alert is calibrated against multi-year NEET UG, JEE Main, and JEE Advanced score distributions.',
-  },
-  {
-    icon: 'lock',
-    title: 'Single-Tenant Academy Ownership',
-    description:
-      'Each institute retains 100% ownership of student records, custom question banks, and parent communications with strict Supabase isolation.',
-  },
-  {
-    icon: 'translate',
-    title: 'Built for Pan-India Families',
-    description:
-      'Automated Sunday WhatsApp scorecards translate complex percentile and negative-marking metrics into English, Hindi, Telugu, Marathi, and Tamil.',
-  },
-];
-
-const HUBS = [
-  {
-    city: 'Kota',
-    role: 'Academic Research & Rank Calibration Hub',
-    detail: 'Partnering with star & repeater IIT/NEET centers on Paper 1/Paper 2 stamina telemetry.',
-  },
-  {
-    city: 'Hyderabad',
-    role: 'Medical & Multilingual Parent Ops Hub',
-    detail: 'Powering Telugu & bilingual Sunday parent briefings across multi-branch NEET campuses.',
-  },
-  {
-    city: 'Bengaluru',
-    role: 'AI Diagnostics & Cloud Engineering HQ',
-    detail: 'Building real-time OMR vision pipelines, NCERT knowledge graphs, and Gemini remedial generators.',
-  },
-];
-
 export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate, onOpenModal }) => {
   return (
     <div className="bg-surface-white">
-      {/* Hero */}
-      <section className="hero-wash border-b border-border-soft py-12 md:py-16">
-        <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <Reveal y={16} className="lg:col-span-7 flex flex-col gap-4">
-            <span className="type-label-upper text-royal-vivid">
-              ABOUT TAKSHILA IQ
-            </span>
-            <h1 className="type-h1 text-ink-primary text-balance">
-              Built to Turn Every Sunday Mock Test Into Measurable Rank Gain.
+      {/* Page Hero Wash Header */}
+      <section className="hero-wash border-b border-border-hairline py-12 md:py-16">
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-8">
+          <div className="max-w-[820px]">
+            <div className="inline-flex items-center gap-2 bg-amber-badge text-[#78350F] type-label-upper px-3 py-1 rounded-full border border-[#FCD34D]/60 mb-3">
+              About Vel Academy
+            </div>
+            <h1 className="type-h1 text-ink-primary mb-4">
+              25+ Years of Inspiring Minds and Transforming Futures
             </h1>
-            <p className="text-[15px] md:text-[16px] text-ink-secondary leading-[1.7] max-w-2xl">
-              Coaching directors shouldn&apos;t wait until Wednesday to learn which students guessed
-              in Organic Chemistry or fell behind in Rotational Motion. Takshila IQ brings
-              AI-calibrated rank forecasting, NCERT heatmaps, and parent communication into one
-              command center.
+            <p className="text-[16px] sm:text-[17px] text-ink-secondary leading-[1.7] max-w-[700px]">
+              Education is more than achieving marks. It is about building knowledge, developing
+              confidence and creating opportunities for a successful future.
             </p>
-            <div className="pt-2 flex flex-wrap items-center gap-3">
+            <div className="mt-6 flex flex-wrap gap-3">
               <button
                 type="button"
-                onClick={() => onNavigate('/results')}
-                className="px-6 py-2.5 rounded-full bg-royal-vivid text-surface-white text-[14px] font-semibold leading-[1.4] tracking-normal shadow-[0_10px_24px_-8px_rgba(29,78,216,0.5)] hover:bg-royal-primary transition-colors cursor-pointer"
+                onClick={() => onOpenModal('About Us Admission Enquiry')}
+                className="px-6 py-3 rounded-full bg-royal-vivid hover:bg-royal-primary text-white text-[14px] font-semibold shadow-[0_8px_20px_-6px_rgba(29,78,216,0.45)] transition-all cursor-pointer"
               >
-                Explore Academy Results →
+                Enquire Now
               </button>
               <button
                 type="button"
-                onClick={() => onOpenModal('About Page Executive Demo')}
-                className="px-6 py-2.5 rounded-full bg-surface-white border border-border-soft text-ink-primary text-[14px] font-semibold leading-[1.4] tracking-normal hover:border-royal-vivid hover:text-royal-primary transition-colors cursor-pointer"
+                onClick={() => onNavigate('/courses')}
+                className="px-6 py-3 rounded-full bg-white hover:bg-[#F8FAFC] text-royal-primary border border-[#CBD5E1] text-[14px] font-semibold transition-all cursor-pointer"
               >
-                Book Leadership Walkthrough
+                Explore Our Courses
               </button>
             </div>
-          </Reveal>
-
-          <StaggerGrid stagger={0.07} className="lg:col-span-5 grid grid-cols-2 gap-4">
-            <StaggerItem y={16}>
-              <div className="p-5 rounded-lg bg-surface-white border border-border-soft soft-card-shadow">
-                <span className="type-stat text-royal-primary block">
-                  140+
-                </span>
-                <span className="text-[12px] text-ink-secondary font-medium">
-                  Active Coaching Centers
-                </span>
-              </div>
-            </StaggerItem>
-            <StaggerItem y={16}>
-              <div className="p-5 rounded-lg bg-surface-white border border-border-soft soft-card-shadow">
-                <span className="type-stat text-emerald-pos block">
-                  94.2%
-                </span>
-                <span className="text-[12px] text-ink-secondary font-medium">
-                  AIR Band Accuracy
-                </span>
-              </div>
-            </StaggerItem>
-            <StaggerItem y={16}>
-              <div className="p-5 rounded-lg bg-surface-white border border-border-soft soft-card-shadow">
-                <span className="type-stat text-royal-vivid block">
-                  18 sec
-                </span>
-                <span className="text-[12px] text-ink-secondary font-medium">
-                  500-Sheet OMR Sync
-                </span>
-              </div>
-            </StaggerItem>
-            <StaggerItem y={16}>
-              <div className="p-5 rounded-lg bg-surface-white border border-border-soft soft-card-shadow">
-                <span className="type-stat text-royal-gold block">
-                  14 hrs/wk
-                </span>
-                <span className="text-[12px] text-ink-secondary font-medium">
-                  Faculty Time Reclaimed
-                </span>
-              </div>
-            </StaggerItem>
-          </StaggerGrid>
+          </div>
         </div>
       </section>
 
-      {/* Core Principles */}
-      <section className="py-14 bg-surface-white">
-        <div className="max-w-7xl mx-auto px-6 flex flex-col gap-8">
-          <Reveal>
-            <h2 className="type-h2 text-ink-primary">
-              Our Engineering &amp; Academic Principles
-            </h2>
-            <p className="text-[15px] md:text-[16px] text-ink-secondary leading-[1.7] mt-1">
-              Designed alongside HODs, test-series coordinators, and branch counselors across India.
-            </p>
-          </Reveal>
+      {/* Animated Frosted-Glass Boxes Banner */}
+      <ImpactStatsBanner />
 
-          <StaggerGrid
-            stagger={0.08}
-            className="-mx-6 pl-6 pr-6 scroll-pl-6 scroll-pr-6 md:mx-0 md:px-0 md:scroll-px-0 flex md:grid md:grid-cols-2 gap-4 md:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory no-scrollbar pb-1 md:pb-0"
-          >
-            {PILLARS.map((pillar) => (
-              <StaggerItem key={pillar.title} y={20} className="min-w-[80%] sm:min-w-[56%] md:min-w-0 snap-start">
+      {/* Our Story */}
+      <section className="py-12 md:py-16 bg-surface-white border-b border-border-hairline">
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            <Reveal y={14} className="lg:col-span-7 space-y-4">
+              <span className="type-label-upper text-royal-vivid">Our Story</span>
+              <h2 className="type-h2 text-ink-primary">
+                Rooted in Tuition. Built for Competitive Excellence.
+              </h2>
+              <div className="space-y-4 text-[15px] sm:text-[16px] text-ink-secondary leading-[1.75]">
+                <p>
+                  For over 25 years, Vel Academy has been dedicated to delivering quality education
+                  through effective teaching methodologies, academic guidance and a student-focused
+                  learning environment.
+                </p>
+                <p>
+                  Rooted in a legacy of academic tuition and teaching excellence, Vel Academy
+                  continues to evolve with the changing educational landscape. Today, our
+                  specialised JEE and NEET coaching programmes aim to equip students with the
+                  skills, knowledge and preparation required to pursue their engineering and
+                  medical aspirations.
+                </p>
+                <p className="font-medium text-ink-primary">
+                  Our commitment remains the same — to nurture talent, encourage curiosity and help
+                  every student realise their true potential.
+                </p>
+              </div>
+            </Reveal>
+
+            {/* Vision & Mission Box */}
+            <div className="lg:col-span-5 flex flex-col gap-5">
+              <motion.div
+                whileHover={{ y: -4 }}
+                className="rounded-3xl hero-wash border border-[#DBEAFE] p-6 sm:p-7 shadow-[0_10px_30px_-18px_rgba(30,58,138,0.18)] transition-all"
+              >
+                <div className="flex items-center gap-2.5 mb-3">
+                  <span className="w-10 h-10 rounded-xl bg-royal-vivid text-white flex items-center justify-center">
+                    <span className="material-symbols-outlined text-[20px]">visibility</span>
+                  </span>
+                  <h3 className="type-h3 text-ink-primary">Our Vision</h3>
+                </div>
+                <p className="text-[14.5px] sm:text-[15px] text-ink-secondary leading-[1.68]">
+                  To become a trusted centre of educational excellence that empowers students to
+                  achieve their academic aspirations and become confident, knowledgeable and
+                  responsible individuals.
+                </p>
+              </motion.div>
+
+              <motion.div
+                whileHover={{ y: -4 }}
+                className="rounded-3xl bg-white border border-border-hairline p-6 sm:p-7 shadow-[0_10px_30px_-18px_rgba(15,23,42,0.1)] transition-all"
+              >
+                <div className="flex items-center gap-2.5 mb-3">
+                  <span className="w-10 h-10 rounded-xl bg-[#EEF2FF] text-royal-vivid flex items-center justify-center">
+                    <span className="material-symbols-outlined text-[20px]">flag</span>
+                  </span>
+                  <h3 className="type-h3 text-ink-primary">Our Mission</h3>
+                </div>
+                <ul className="space-y-2.5">
+                  {MISSION_POINTS.map((point) => (
+                    <li
+                      key={point}
+                      className="flex items-start gap-2.5 text-[14px] text-ink-secondary leading-[1.55]"
+                    >
+                      <span className="material-symbols-outlined text-emerald-pos text-[18px] shrink-0 mt-0.5">
+                        check_circle
+                      </span>
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </motion.div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Core Values */}
+      <section className="py-12 md:py-16 hero-wash border-b border-border-hairline">
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-8">
+          <div className="mb-8">
+            <span className="type-label-upper text-royal-vivid">Our Core Values</span>
+            <h2 className="type-h2 text-ink-primary mt-1">Principles That Guide Every Classroom</h2>
+          </div>
+
+          <StaggerGrid stagger={0.05} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {CORE_VALUES.map((val) => (
+              <StaggerItem key={val.title} y={14}>
                 <motion.div
-                  whileHover={{ y: -3 }}
-                  transition={{ duration: 0.2, ease: SMOOTH_EASE }}
-                  className="h-full p-6 rounded-lg bg-surface-subtle border border-border-soft flex items-start gap-4"
+                  whileHover={{ y: -5 }}
+                  className="h-full rounded-2xl bg-white border border-[#DBEAFE]/80 p-6 shadow-[0_8px_24px_-16px_rgba(30,58,138,0.16)] hover:border-royal-vivid transition-all"
                 >
-                  <div className="w-10 h-10 rounded-full bg-royal-light text-royal-vivid flex items-center justify-center shrink-0">
-                    <span className="material-symbols-outlined text-xl" aria-hidden="true">
-                      {pillar.icon}
-                    </span>
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <h3 className="text-base font-bold text-ink-primary">{pillar.title}</h3>
-                    <p className="text-xs text-ink-secondary leading-relaxed">{pillar.description}</p>
-                  </div>
+                  <span className="w-11 h-11 rounded-2xl bg-[#EEF2FF] text-royal-vivid flex items-center justify-center mb-4">
+                    <span className="material-symbols-outlined text-[22px]">{val.icon}</span>
+                  </span>
+                  <h3 className="type-h4 text-ink-primary mb-1.5">{val.title}</h3>
+                  <p className="text-[14px] text-ink-secondary leading-[1.6]">{val.description}</p>
                 </motion.div>
               </StaggerItem>
             ))}
           </StaggerGrid>
         </div>
       </section>
-
-      {/* Regional Hubs */}
-      <section className="py-12 bg-surface-subtle border-y border-border-soft">
-        <div className="max-w-7xl mx-auto px-6 flex flex-col gap-8">
-          <Reveal>
-            <h2 className="type-h2 text-ink-primary">
-              Operating Across India&apos;s Prep Hubs
-            </h2>
-            <p className="text-[15px] md:text-[16px] text-ink-secondary leading-[1.7] mt-1">
-              Dedicated onboarding specialists supporting single-center academies and multi-city networks.
-            </p>
-          </Reveal>
-
-          <StaggerGrid
-            stagger={0.08}
-            className="-mx-6 pl-6 pr-6 scroll-pl-6 scroll-pr-6 md:mx-0 md:px-0 md:scroll-px-0 flex md:grid md:grid-cols-3 gap-4 md:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory no-scrollbar pb-1 md:pb-0"
-          >
-            {HUBS.map((hub) => (
-              <StaggerItem key={hub.city} y={20} className="min-w-[78%] sm:min-w-[54%] md:min-w-0 snap-start">
-                  <motion.div
-                    whileHover={{ y: -4 }}
-                    transition={{ duration: 0.2, ease: SMOOTH_EASE }}
-                    className="h-full p-6 rounded-lg bg-surface-white border border-border-soft hover:border-royal-vivid/50 soft-card-shadow flex flex-col gap-2 transition-colors"
-                  >
-                    <span className="font-mono text-xs font-bold uppercase text-royal-vivid">
-                      {hub.city}
-                    </span>
-                    <h3 className="text-base font-extrabold text-ink-primary">{hub.role}</h3>
-                    <p className="text-xs text-ink-secondary leading-relaxed">{hub.detail}</p>
-              </motion.div>
-              </StaggerItem>
-            ))}
-        </StaggerGrid>
     </div>
-      </section >
-
-  <ImpactStatsBanner />
-    </div >
   );
 };
-

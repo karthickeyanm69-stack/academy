@@ -12,14 +12,17 @@ import { ScrollProgressBar, SMOOTH_EASE } from './components/MotionPrimitives';
 import { Navbar } from './components/Navbar';
 import { TakshilaProvider } from './context/TakshilaContext';
 import { AboutPage } from './pages/AboutPage';
-import { AcademiesPage } from './pages/AcademiesPage';
+import { AdmissionsPage } from './pages/AdmissionsPage';
 import { ConsolePage } from './pages/ConsolePage';
 import { ContactPage } from './pages/ContactPage';
 import { CoursesPage } from './pages/CoursesPage';
+import { FacultyPage } from './pages/FacultyPage';
 import { HomePage } from './pages/HomePage';
 import { KpiStudioPage } from './pages/KpiStudioPage';
 import { ModulesPage } from './pages/ModulesPage';
+import { ResultsPage, TestimonialsPage } from './pages/OutcomesPages';
 import { PricingPage } from './pages/PricingPage';
+import { CrashCoursesPage, TuitionsPage } from './pages/ProgrammesExtraPages';
 import { ResourcesPage } from './pages/ResourcesPage';
 import {
   getCourseTrackFromRoute,
@@ -137,8 +140,30 @@ function AppShell() {
 
             {isCoursesRoute && (
               <CoursesPage
+                currentRoute={currentRoute}
                 activeCohort={activeCohort}
                 onSelectCohort={setActiveCohort}
+                onNavigate={navigate}
+                onOpenModal={(source) => openModal(source, 'demo')}
+              />
+            )}
+
+            {currentRoute === '/crash-courses' && (
+              <CrashCoursesPage
+                onNavigate={navigate}
+                onOpenModal={(source) => openModal(source, 'demo')}
+              />
+            )}
+
+            {currentRoute === '/tuitions' && (
+              <TuitionsPage
+                onNavigate={navigate}
+                onOpenModal={(source) => openModal(source, 'demo')}
+              />
+            )}
+
+            {currentRoute === '/faculty' && (
+              <FacultyPage
                 onNavigate={navigate}
                 onOpenModal={(source) => openModal(source, 'demo')}
               />
@@ -155,11 +180,20 @@ function AppShell() {
             )}
 
             {(currentRoute === '/results' || currentRoute === '/academies') && (
-              <AcademiesPage
+              <ResultsPage
                 onNavigate={navigate}
                 onOpenModal={(source) => openModal(source, 'demo')}
               />
             )}
+
+            {currentRoute === '/testimonials' && (
+              <TestimonialsPage
+                onNavigate={navigate}
+                onOpenModal={(source) => openModal(source, 'demo')}
+              />
+            )}
+
+            {currentRoute === '/admissions' && <AdmissionsPage />}
 
             {currentRoute === '/resources' && (
               <ResourcesPage
@@ -204,7 +238,7 @@ function AppShell() {
       <MobileBottomNav
         currentRoute={currentRoute}
         onNavigate={navigate}
-        onOpenLogin={() => openModal('Director Login', 'login')}
+        onOpenLogin={() => openModal('Vel Academy Portal Login', 'login')}
       />
 
       <DemoModal
@@ -213,7 +247,7 @@ function AppShell() {
         mode={modalState.mode}
         prefilledEmail={modalState.prefilledEmail}
         onClose={closeModal}
-        onOpenReport={() => navigate('/kpi-studio')}
+        onOpenReport={() => navigate('/admissions')}
         onOpenConsole={() => navigate('/console')}
       />
     </div>

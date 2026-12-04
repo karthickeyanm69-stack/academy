@@ -118,11 +118,17 @@ export function createApiRouter(): express.Router {
       | '/'
       | '/about'
       | '/courses'
+      | '/courses/jee'
       | '/courses/neet'
       | '/courses/jee-main'
       | '/courses/jee-adv'
-      | '/modules'
+      | '/crash-courses'
+      | '/tuitions'
+      | '/faculty'
       | '/results'
+      | '/testimonials'
+      | '/admissions'
+      | '/modules'
       | '/resources'
       | '/kpi-studio'
       | '/pricing'
@@ -131,6 +137,69 @@ export function createApiRouter(): express.Router {
       moduleId?: string;
       linkedKpiIndex?: number;
     }> = [];
+
+    if ('jee'.includes(q) || 'engineering'.includes(q) || 'pcm'.includes(q)) {
+      results.push({
+        id: 'vel-jee',
+        label: 'JEE Main & Advanced Coaching — Vel Academy',
+        category: 'Courses',
+        route: '/courses/jee',
+      });
+    }
+
+    if ('neet'.includes(q) || 'medical'.includes(q) || 'doctor'.includes(q) || 'biology'.includes(q)) {
+      results.push({
+        id: 'vel-neet',
+        label: 'NEET UG Coaching — Vel Academy',
+        category: 'Courses',
+        route: '/courses/neet',
+      });
+    }
+
+    if ('crash'.includes(q) || 'intensive'.includes(q) || 'revision'.includes(q)) {
+      results.push({
+        id: 'vel-crash',
+        label: 'JEE & NEET Intensive Crash Courses',
+        category: 'Courses',
+        route: '/crash-courses',
+      });
+    }
+
+    if ('tuition'.includes(q) || 'school'.includes(q) || 'board'.includes(q) || 'foundation'.includes(q)) {
+      results.push({
+        id: 'vel-tuition',
+        label: 'Academic Tuition Programmes',
+        category: 'Courses',
+        route: '/tuitions',
+      });
+    }
+
+    if ('faculty'.includes(q) || 'teacher'.includes(q) || 'physics'.includes(q) || 'chemistry'.includes(q)) {
+      results.push({
+        id: 'vel-faculty',
+        label: 'Our Faculty & Teaching Philosophy',
+        category: 'Faculty',
+        route: '/faculty',
+      });
+    }
+
+    if ('admission'.includes(q) || 'enquire'.includes(q) || 'apply'.includes(q) || 'fee'.includes(q)) {
+      results.push({
+        id: 'vel-admissions',
+        label: 'Admissions & Enquiry Form',
+        category: 'Admissions',
+        route: '/admissions',
+      });
+    }
+
+    if ('testimonial'.includes(q) || 'parent'.includes(q) || 'review'.includes(q)) {
+      results.push({
+        id: 'vel-testimonials',
+        label: 'Student & Parent Testimonials',
+        category: 'Testimonials',
+        route: '/testimonials',
+      });
+    }
 
     for (const id of VALID_COHORTS) {
       const cohort = cohorts[id];
@@ -192,34 +261,28 @@ export function createApiRouter(): express.Router {
       }
     }
 
-    if (
-      'academies'.includes(q) ||
-      'results'.includes(q) ||
-      'kota'.includes(q) ||
-      'hyderabad'.includes(q) ||
-      'nalanda'.includes(q)
-    ) {
+    if ('results'.includes(q) || 'achievement'.includes(q) || 'vel academy'.includes(q)) {
       results.push({
         id: 'nav-results',
-        label: 'Verified Academy Results & Case Studies',
+        label: 'Student Results & Achievements — Vel Academy',
         category: 'Results',
         route: '/results',
       });
     }
 
-    if ('about'.includes(q) || 'mission'.includes(q) || 'team'.includes(q)) {
+    if ('about'.includes(q) || 'legacy'.includes(q) || 'mission'.includes(q) || 'vision'.includes(q)) {
       results.push({
         id: 'nav-about',
-        label: 'About Takshila IQ & Academic Mission',
+        label: 'About Vel Academy — 25+ Years Legacy',
         category: 'About',
         route: '/about',
       });
     }
 
-    if ('course'.includes(q) || 'syllabus'.includes(q) || 'track'.includes(q)) {
+    if ('course'.includes(q) || 'syllabus'.includes(q) || 'programme'.includes(q)) {
       results.push({
         id: 'nav-courses',
-        label: 'NEET UG, JEE Main & JEE Advanced Tracks',
+        label: 'JEE, NEET, Crash Courses & Tuition Programmes',
         category: 'Courses',
         route: '/courses',
       });
@@ -227,20 +290,20 @@ export function createApiRouter(): express.Router {
 
       if (
         user &&
-        ('resource'.includes(q) || 'template'.includes(q) || 'csv'.includes(q) || 'guide'.includes(q))
+        ('resource'.includes(q) || 'blog'.includes(q) || 'article'.includes(q) || 'guide'.includes(q))
       ) {
         results.push({
           id: 'nav-resources',
-          label: 'OMR Templates, Playbooks & KPI Resources',
+          label: 'Blogs & Study Resources — Vel Academy',
           category: 'Resources',
           route: '/resources',
         });
       }
 
-      if ('contact'.includes(q) || 'demo'.includes(q) || 'support'.includes(q) || 'call'.includes(q)) {
+      if ('contact'.includes(q) || 'counsellor'.includes(q) || 'support'.includes(q) || 'call'.includes(q)) {
         results.push({
           id: 'nav-contact',
-          label: 'Contact Admissions & Schedule Sunday Audit',
+          label: 'Contact Vel Academy Admissions',
           category: 'Contact',
           route: '/contact',
         });

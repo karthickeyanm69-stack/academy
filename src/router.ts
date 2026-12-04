@@ -4,32 +4,44 @@ export type PageRoute =
   | '/'
   | '/about'
   | '/courses'
+  | '/courses/jee'
   | '/courses/neet'
   | '/courses/jee-main'
   | '/courses/jee-adv'
-  | '/modules'
+  | '/crash-courses'
+  | '/tuitions'
+  | '/faculty'
   | '/results'
   | '/academies'
+  | '/testimonials'
+  | '/admissions'
   | '/resources'
+  | '/contact'
+  | '/modules'
   | '/kpi-studio'
   | '/pricing'
-  | '/contact'
   | '/console';
 
 export const VALID_ROUTES: PageRoute[] = [
   '/',
   '/about',
   '/courses',
+  '/courses/jee',
   '/courses/neet',
   '/courses/jee-main',
   '/courses/jee-adv',
-  '/modules',
+  '/crash-courses',
+  '/tuitions',
+  '/faculty',
   '/results',
   '/academies',
+  '/testimonials',
+  '/admissions',
   '/resources',
+  '/contact',
+  '/modules',
   '/kpi-studio',
   '/pricing',
-  '/contact',
   '/console',
 ];
 
@@ -63,6 +75,7 @@ export function getCourseTrackFromRoute(route: PageRoute): CohortId | null {
   switch (route) {
     case '/courses/neet':
       return 'neet';
+    case '/courses/jee':
     case '/courses/jee-main':
       return 'jee-main';
     case '/courses/jee-adv':
@@ -75,31 +88,41 @@ export function getCourseTrackFromRoute(route: PageRoute): CohortId | null {
 export function getRouteTitle(route: PageRoute): string {
   switch (route) {
     case '/about':
-      return 'About Takshila IQ — NEET & JEE Academy AI Analytics';
+      return 'About Us — 25+ Years of Teaching Excellence | Vel Academy';
     case '/courses':
-      return 'Courses & Exam Tracks — Takshila IQ';
-    case '/courses/neet':
-      return 'NEET UG Analytics Track — Takshila IQ';
+      return 'Coaching Programmes — JEE, NEET, Crash Courses & Tuitions | Vel Academy';
+    case '/courses/jee':
     case '/courses/jee-main':
-      return 'JEE Main CBT Track — Takshila IQ';
     case '/courses/jee-adv':
-      return 'JEE Advanced Synthesis Track — Takshila IQ';
-    case '/modules':
-      return 'Core Diagnostic Modules — Takshila IQ';
+      return 'JEE Main & Advanced Coaching | Vel Academy';
+    case '/courses/neet':
+      return 'NEET UG Coaching | Vel Academy';
+    case '/crash-courses':
+      return 'Intensive JEE & NEET Crash Courses | Vel Academy';
+    case '/tuitions':
+      return 'Academic Tuition Programmes | Vel Academy';
+    case '/faculty':
+      return 'Our Faculty — Physics, Chemistry, Maths & Biology | Vel Academy';
     case '/results':
     case '/academies':
-      return 'Verified Academy Results & Case Studies — Takshila IQ';
+      return 'Results & Achievements | Vel Academy';
+    case '/testimonials':
+      return 'Student & Parent Testimonials | Vel Academy';
+    case '/admissions':
+      return 'Admissions Open — Enquire Now | Vel Academy';
     case '/resources':
-      return 'Resources, OMR Templates & Playbooks — Takshila IQ';
-    case '/kpi-studio':
-      return 'Live KPI Studio — Takshila IQ';
-    case '/pricing':
-      return 'Academy Pricing — Takshila IQ';
+      return 'Blogs & Study Resources | Vel Academy';
     case '/contact':
-      return 'Contact & Book Academy Demo — Takshila IQ';
+      return 'Contact Us & Admission Guidance | Vel Academy';
+    case '/modules':
+      return 'Academic Diagnostic Modules | Vel Academy';
+    case '/kpi-studio':
+      return 'Performance Analytics Studio | Vel Academy';
+    case '/pricing':
+      return 'Batch Plans & Fee Enquiry | Vel Academy';
     case '/console':
-      return 'Director & HOD Console — Takshila IQ';
+      return 'Portal Console | Vel Academy';
     default:
-      return 'Takshila IQ — NEET & JEE Academy AI Analytics';
+      return 'Vel Academy — 25+ Years of Excellence in JEE, NEET & Academic Tuitions';
   }
 }

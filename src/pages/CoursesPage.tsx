@@ -1,259 +1,237 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { ImpactStatsBanner } from '../components/ImpactStatsBanner';
-import { Reveal, SMOOTH_EASE, StaggerGrid, StaggerItem } from '../components/MotionPrimitives';
-import { useTakshila } from '../context/TakshilaContext';
+import {
+  COACHING_PROGRAMMES,
+  JEE_PROGRAMME,
+  NEET_PROGRAMME,
+} from '../data/velAcademyData';
 import type { PageRoute } from '../router';
 import type { CohortId } from '../types/takshila';
 
 interface CoursesPageProps {
+  currentRoute?: PageRoute;
   activeCohort: CohortId;
   onSelectCohort: (cohort: CohortId) => void;
   onNavigate: (route: PageRoute) => void;
   onOpenModal: (source: string) => void;
 }
 
-const COURSE_TRACKS: Array<{
-  id: CohortId;
-  route: PageRoute;
-  title: string;
-  subtitle: string;
-  targetGroup: string;
-  scoringModel: string;
-  syllabusUnits: string;
-  highlights: string[];
-}> = [
-  {
-    id: 'neet',
-    route: '/courses/neet',
-    title: 'NEET UG Analytics & Batch Track',
-    subtitle: 'Full 720-Mark OMR & NCERT Line-Item Mastery',
-    targetGroup: 'Class XI, XII & Repeater Medical Batches',
-    scoringModel: '+4 Correct / -1 Incorrect (180 Questions)',
-    syllabusUnits: '97 NCERT Biology, Chemistry & Physics Units',
-    highlights: [
-      'Botany & Zoology NCERT line-reference misconception index',
-      'Last-25-minute bubbling guess audit for borderline 600–650 scorers',
-      'GMC & AIIMS cutoff band velocity tracking across Sunday Grand Tests',
-    ],
-  },
-  {
-    id: 'jee-main',
-    route: '/courses/jee-main',
-    title: 'JEE Main CBT Telemetry Track',
-    subtitle: 'NTA Shift-Normalized Percentile & Speed Profiling',
-    targetGroup: 'Class XI, XII & Dropper Engineering Batches',
-    scoringModel: '+4 / -1 MCQ & Integer Section Calibration (300 Marks)',
-    syllabusUnits: '82 NTA Physics, Chemistry & Mathematics Units',
-    highlights: [
-      'Per-question time quadrant (Fast & Right vs Slow & Wrong)',
-      'Sectional attempt-order optimization across Phy, Chem & Math',
-      '99+ percentile consistency alerts for Star & Achiever batches',
-    ],
-  },
-  {
-    id: 'jee-adv',
-    route: '/courses/jee-adv',
-    title: 'JEE Advanced Synthesis Track',
-    subtitle: 'Paper 1 + Paper 2 Partial-Marking & Stamina Engine',
-    targetGroup: 'Top-Ranker & Chanakya IIT Batches',
-    scoringModel: 'Multi-Correct (+4/-2), Matrix Match & Numerical (360 Marks)',
-    syllabusUnits: 'Cross-Chapter Calculus, Mechanics & Electrochem Synthesis',
-    highlights: [
-      'Partial-marking risk audit isolating +4/-2 over-attempt drag',
-      'Paper 1 morning vs Paper 2 afternoon fatigue drop-off tracking',
-      'Top-1,000 and Top-2,500 IIT core-branch probability bands',
-    ],
-  },
-];
-
 export const CoursesPage: React.FC<CoursesPageProps> = ({
+  currentRoute = '/courses',
   activeCohort,
   onSelectCohort,
   onNavigate,
   onOpenModal,
 }) => {
-  const { cohorts } = useTakshila();
-  const selectedTrack = COURSE_TRACKS.find((t) => t.id === activeCohort) ?? COURSE_TRACKS[0];
-  const liveCohort = cohorts[selectedTrack.id];
+  const [selectedTrack, setSelectedTrack] = useState<'jee' | 'neet'>(
+    currentRoute === '/courses/neet' || activeCohort === 'neet' ? 'neet' : 'jee',
+  );
 
-  const handleSelectTrack = (track: (typeof COURSE_TRACKS)[number]) => {
-    onSelectCohort(track.id);
-    onNavigate(track.route);
-  };
+  useEffect(() => {
+    if (currentRoute === '/courses/neet') {
+      setSelectedTrack('neet');
+    } else if (
+      currentRoute === '/courses/jee' ||
+      currentRoute === '/courses/jee-main' ||
+      currentRoute === '/courses/jee-adv'
+    ) {
+      setSelectedTrack('jee');
+    }
+  }, [currentRoute]);
+
+  const programme = selectedTrack === 'jee' ? JEE_PROGRAMME : NEET_PROGRAMME;
 
   return (
     <div className="bg-surface-white">
-      {/* Header */}
-      <section className="hero-wash border-b border-border-soft py-12 md:py-16">
-        <div className="max-w-7xl mx-auto px-6 flex flex-col gap-6">
-          <Reveal y={16} className="flex flex-col gap-3 max-w-2xl">
-            <span className="type-label-upper text-royal-vivid">
-              EXAM TRACKS &amp; DIAGNOSTIC CURRICULUM
-            </span>
-            <h1 className="type-h1 text-ink-primary text-balance">
-              Purpose-Built Analytics for Every Competitive Exam Track.
-            </h1>
-            <p className="text-[15px] md:text-[16px] text-ink-secondary leading-[1.7]">
-              Select a course track below to inspect its scoring architecture, syllabus heatmap
-              taxonomy, and live batch metrics—or jump straight into the 8 core diagnostic engines.
-            </p>
-          </Reveal>
-
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div
-              role="tablist"
-              aria-label="Course exam tracks"
-              className="inline-flex flex-wrap items-center gap-1 p-1 rounded-full bg-surface-white border border-border-soft"
-            >
-              {COURSE_TRACKS.map((track) => {
-                const isSelected = track.id === activeCohort;
-                return (
-                  <button
-                    key={track.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSelected}
-                    onClick={() => handleSelectTrack(track)}
-                    className={`px-4 py-1.5 rounded-full text-xs transition-colors whitespace-nowrap cursor-pointer ${
-                      isSelected
-                        ? 'bg-royal-vivid text-surface-white font-bold'
-                        : 'text-ink-secondary hover:text-royal-primary font-semibold'
-                    }`}
-                  >
-                    {cohorts[track.id].tag}
-                  </button>
-                );
-              })}
+      {/* Page Hero Header */}
+      <section className="hero-wash border-b border-border-hairline py-12 md:py-16">
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-8">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="max-w-[760px]">
+              <span className="inline-flex items-center gap-2 bg-amber-badge text-[#78350F] type-label-upper px-3 py-1 rounded-full border border-[#FCD34D]/60 mb-3">
+                {programme.eyebrow}
+              </span>
+              <h1 className="type-h1 text-ink-primary mb-3">{programme.heading}</h1>
+              <p className="text-[15px] sm:text-[16px] text-ink-secondary leading-[1.7]">
+                {programme.intro[0]} {programme.intro[1]}
+              </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => onNavigate('/modules')}
-              className="px-4 py-2 rounded-DEFAULT bg-surface-white border border-border-soft text-xs font-bold text-royal-primary hover:border-royal-vivid transition-colors cursor-pointer"
-            >
-              Explore All 8 Diagnostic Modules →
-            </button>
+            {/* Track Switcher */}
+            <div className="inline-flex p-1.5 rounded-full bg-white border border-[#DBEAFE] shadow-sm self-start lg:self-auto">
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedTrack('jee');
+                  onSelectCohort('jee-main');
+                  onNavigate('/courses/jee');
+                }}
+                className={`px-4 py-2 rounded-full text-[13.5px] font-semibold transition-all cursor-pointer ${
+                  selectedTrack === 'jee'
+                    ? 'bg-royal-vivid text-white shadow-sm'
+                    : 'text-ink-secondary hover:text-royal-primary'
+                }`}
+              >
+                JEE Coaching
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedTrack('neet');
+                  onSelectCohort('neet');
+                  onNavigate('/courses/neet');
+                }}
+                className={`px-4 py-2 rounded-full text-[13.5px] font-semibold transition-all cursor-pointer ${
+                  selectedTrack === 'neet'
+                    ? 'bg-royal-vivid text-white shadow-sm'
+                    : 'text-ink-secondary hover:text-royal-primary'
+                }`}
+              >
+                NEET Coaching
+              </button>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 3 Track Cards + Featured Live Track Inspector */}
-      <section className="py-12 bg-surface-white">
-        <div className="max-w-7xl mx-auto px-6 flex flex-col gap-10">
-          <StaggerGrid
-            stagger={0.08}
-            className="-mx-6 px-6 lg:mx-0 lg:px-0 flex lg:grid lg:grid-cols-3 gap-4 lg:gap-6 overflow-x-auto lg:overflow-visible snap-x snap-mandatory no-scrollbar pb-1 lg:pb-0"
-          >
-            {COURSE_TRACKS.map((track) => {
-              const isSelected = track.id === activeCohort;
-              const cohortMeta = cohorts[track.id];
-              return (
-                <StaggerItem key={track.id} y={20} className="min-w-[82%] sm:min-w-[58%] lg:min-w-0 snap-center">
-                  <motion.div
-                    whileHover={{ y: -4 }}
-                    transition={{ duration: 0.2, ease: SMOOTH_EASE }}
-                    onClick={() => handleSelectTrack(track)}
-                    className={`h-full p-6 rounded-lg border transition-colors cursor-pointer flex flex-col justify-between gap-5 ${
-                      isSelected
-                        ? 'bg-royal-light/40 border-2 border-royal-vivid soft-card-shadow'
-                        : 'bg-surface-white border-border-soft hover:border-royal-vivid/60'
-                    }`}
-                  >
-                    <div className="flex flex-col gap-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="px-2.5 py-1 rounded-full bg-surface-white border border-border-soft text-[11px] font-bold text-royal-primary">
-                          {cohortMeta.tag}
-                        </span>
-                        <span className="font-mono text-[11px] font-bold text-emerald-pos">
-                          {cohortMeta.batchName}
-                        </span>
-                      </div>
-                      <h2 className="text-lg font-extrabold text-ink-primary">{track.title}</h2>
-                      <p className="text-xs text-ink-secondary">{track.subtitle}</p>
-                      <div className="pt-2 border-t border-border-soft flex flex-col gap-1.5 text-xs">
-                        <span className="font-semibold text-ink-primary">{track.targetGroup}</span>
-                        <span className="font-mono text-[11px] text-royal-vivid">
-                          {track.scoringModel}
-                        </span>
-                      </div>
-                      <ul className="flex flex-col gap-2 pt-2">
-                        {track.highlights.map((hl) => (
-                          <li key={hl} className="flex items-start gap-2 text-xs text-ink-secondary">
-                            <span
-                              className="material-symbols-outlined text-sm text-royal-vivid shrink-0 mt-0.5"
-                              aria-hidden="true"
-                            >
-                              check_circle
-                            </span>
-                            <span>{hl}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
+      {/* Animated Frosted Boxes */}
+      <ImpactStatsBanner />
 
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onSelectCohort(track.id);
-                        onNavigate('/kpi-studio');
-                      }}
-                      className="w-full py-2.5 rounded-DEFAULT bg-royal-vivid text-surface-white text-xs font-bold hover:bg-royal-primary transition-colors cursor-pointer"
-                    >
-                      Open {cohortMeta.tag} in KPI Studio →
-                    </button>
-                  </motion.div>
-                </StaggerItem>
-              );
-            })}
-          </StaggerGrid>
+      {/* Subjects & Syllabus Focus */}
+      <section className="py-12 md:py-16 bg-surface-white border-b border-border-hairline">
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            <div className="lg:col-span-5 space-y-4">
+              <span className="type-label-upper text-royal-vivid">Programme Overview</span>
+              <h2 className="type-h2 text-ink-primary">
+                {selectedTrack === 'jee'
+                  ? 'JEE Main & Advanced Preparation'
+                  : 'Focused NEET UG Medical Preparation'}
+              </h2>
+              <div className="space-y-3 text-[15px] text-ink-secondary leading-[1.7]">
+                {programme.intro.map((para) => (
+                  <p key={para}>{para}</p>
+                ))}
+              </div>
 
-          {/* Active Course Live Snapshot */}
-          <Reveal className="p-6 md:p-8 rounded-xl bg-surface-subtle border border-border-soft flex flex-col gap-6">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-royal-vivid">
-                  ACTIVE TRACK SNAPSHOT · {liveCohort.tag}
-                </span>
-                <h3 className="text-xl font-extrabold text-ink-primary mt-0.5">
-                  {selectedTrack.title} — {liveCohort.testName}
-                </h3>
-                <p className="text-xs text-ink-secondary mt-1">
-                  Syllabus Coverage: {selectedTrack.syllabusUnits}
+              <div className="rounded-2xl hero-wash border border-[#DBEAFE] p-5 mt-4">
+                <div className="text-[13px] font-bold text-royal-primary mb-1.5 flex items-center gap-2">
+                  <span className="material-symbols-outlined text-[18px]">group</span>
+                  Who Should Join?
+                </div>
+                <p className="text-[13.5px] sm:text-[14px] text-ink-secondary leading-[1.6]">
+                  {programme.audience}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => onOpenModal(`${liveCohort.tag} Track Walkthrough`)}
-                className="px-4 py-2.5 rounded-DEFAULT bg-royal-primary text-surface-white text-xs font-bold hover:bg-royal-vivid transition-colors cursor-pointer whitespace-nowrap"
-              >
-                Schedule Track Pilot
-              </button>
             </div>
 
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              {liveCohort.cards.map((card) => (
-                <div
-                  key={card.id}
-                  className="p-4 rounded-md bg-surface-white border border-border-soft flex flex-col gap-1"
-                >
-                  <span className="text-[11px] font-bold uppercase text-ink-secondary">
-                    {card.eyebrow}
-                  </span>
-                  <span className="font-mono text-2xl font-extrabold text-royal-primary tabular-nums">
-                    {card.val}
-                  </span>
-                  <span className="text-xs font-semibold text-ink-primary">{card.title}</span>
+            {/* Subjects Grid */}
+            <div className="lg:col-span-7 space-y-6">
+              <div>
+                <h3 className="type-h3 text-ink-primary mb-4">Subjects Covered</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {programme.subjects.map((sub, idx) => (
+                    <motion.div
+                      key={sub.subject}
+                      initial={{ opacity: 0, y: 12 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.2 }}
+                      transition={{ duration: 0.3, delay: idx * 0.05 }}
+                      whileHover={{ y: -4 }}
+                      className="rounded-2xl hero-wash border border-[#DBEAFE] p-5 transition-all"
+                    >
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-[16px] font-bold text-ink-primary">
+                          {sub.subject}
+                        </span>
+                        <span className="type-label-upper text-royal-vivid bg-white px-2.5 py-1 rounded-full border border-[#DBEAFE]">
+                          Core Focus
+                        </span>
+                      </div>
+                      <p className="text-[13.5px] sm:text-[14px] text-ink-secondary leading-[1.6]">
+                        {sub.focus}
+                      </p>
+                    </motion.div>
+                  ))}
                 </div>
-              ))}
+              </div>
+
+              {/* Key Programme Highlights */}
+              <div>
+                <h3 className="type-h3 text-ink-primary mb-4">Key Programme Highlights</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {programme.highlights.map((item) => (
+                    <motion.div
+                      key={item}
+                      whileHover={{ y: -2 }}
+                      className="rounded-xl bg-white border border-border-hairline px-4 py-3 flex items-start gap-2.5 hover:border-[#93C5FD] transition-all"
+                    >
+                      <span className="material-symbols-outlined text-emerald-pos text-[19px] shrink-0 mt-0.5">
+                        check_circle
+                      </span>
+                      <span className="text-[13.5px] sm:text-[14px] font-medium text-ink-primary leading-[1.5]">
+                        {item}
+                      </span>
+                    </motion.div>
+                  ))}
+                </div>
+              </div>
             </div>
-          </Reveal>
+          </div>
         </div>
       </section>
 
-      <ImpactStatsBanner />
+      {/* Programme Closing CTA + Switcher to Crash Courses & Tuitions */}
+      <section className="py-12 md:py-16 hero-wash border-b border-border-hairline">
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-8">
+          <div className="rounded-3xl bg-white border border-[#DBEAFE] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-10 shadow-sm">
+            <div className="max-w-[680px]">
+              <h3 className="type-h2 text-ink-primary mb-2 capitalize">
+                {programme.closingHeading}
+              </h3>
+              <p className="text-[15px] text-ink-secondary leading-[1.65]">
+                {programme.closingBody}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => onOpenModal(programme.ctaLabel)}
+                className="px-6 py-3 rounded-full bg-royal-vivid hover:bg-royal-primary text-white text-[14px] font-semibold shadow-sm transition-all cursor-pointer"
+              >
+                {programme.ctaLabel}
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('/admissions')}
+                className="px-6 py-3 rounded-full bg-white hover:bg-[#F8FAFC] text-royal-primary border border-[#CBD5E1] text-[14px] font-semibold transition-all cursor-pointer"
+              >
+                Full Admission Form
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {COACHING_PROGRAMMES.map((item) => (
+              <motion.button
+                key={item.id}
+                type="button"
+                whileHover={{ y: -4 }}
+                onClick={() => onNavigate(item.route)}
+                className="text-left rounded-2xl bg-white border border-[#DBEAFE] p-5 hover:border-royal-vivid transition-all cursor-pointer"
+              >
+                <span className="type-label-upper text-royal-vivid">{item.badge}</span>
+                <div className="text-[15px] font-bold text-ink-primary mt-1">{item.title}</div>
+                <div className="text-[13px] font-semibold text-royal-vivid mt-2 flex items-center gap-1">
+                  <span>{item.ctaLabel}</span>
+                  <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
+                </div>
+              </motion.button>
+            ))}
+          </div>
+        </div>
+      </section>
     </div>
   );
 };
-

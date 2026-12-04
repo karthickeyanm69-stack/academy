@@ -4,50 +4,46 @@ import academyHeroImg from '../assets/images/academy-hero.jpg';
 import { SCROLL_VIEWPORT, SMOOTH_EASE } from './MotionPrimitives';
 
 export interface ImpactStatBox {
-  target: number;
+  target?: number;
   decimals?: number;
-  suffix: string;
+  suffix?: string;
+  headline?: string;
   label: string;
 }
 
 const DEFAULT_IMPACT_STATS: ImpactStatBox[] = [
-  { target: 140, suffix: '+', label: 'Partner Academies' },
-  { target: 4.2, decimals: 1, suffix: 'M+', label: 'OMR & CBT Sheets' },
-  { target: 94.2, decimals: 1, suffix: '%', label: 'AIR Band Accuracy' },
-  { target: 18, suffix: 's', label: 'Post-Test Sync SLA' },
+  { target: 25, suffix: '+ Years', label: 'Excellence in Teaching' },
+  { headline: 'JEE & NEET', label: 'Focused Preparation' },
+  { headline: 'Concept-Based', label: 'Learning Approach' },
+  { headline: 'Student First', label: 'Teaching Philosophy' },
 ];
 
 interface AnimatedCounterProps {
   target: number;
   decimals?: number;
-  suffix: string;
+  suffix?: string;
 }
 
 const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
   target,
   decimals = 0,
-  suffix,
+  suffix = '',
 }) => {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: false, amount: 0.25 });
+  const inView = useInView(ref, { once: true, amount: 0.05 });
   const prefersReducedMotion = useReducedMotion();
-  const [displayValue, setDisplayValue] = useState(() =>
-    decimals > 0 ? target.toFixed(decimals) : String(Math.round(target)),
-  );
+  const formattedTarget = decimals > 0 ? target.toFixed(decimals) : String(Math.round(target));
+  const [displayValue, setDisplayValue] = useState(formattedTarget);
 
   useEffect(() => {
-    if (prefersReducedMotion) {
-      setDisplayValue(decimals > 0 ? target.toFixed(decimals) : String(Math.round(target)));
+    if (prefersReducedMotion || !inView) {
+      setDisplayValue(formattedTarget);
       return;
     }
 
-    if (!inView) {
-      setDisplayValue(decimals > 0 ? (0).toFixed(decimals) : '0');
-      return;
-    }
-
-    const controls = animate(0, target, {
-      duration: 1.25,
+    const startFrom = target >= 10 ? Math.max(1, target - 10) : 0;
+    const controls = animate(startFrom, target, {
+      duration: 0.9,
       ease: SMOOTH_EASE,
       onUpdate: (latest) => {
         setDisplayValue(decimals > 0 ? latest.toFixed(decimals) : String(Math.round(latest)));
@@ -55,7 +51,7 @@ const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
     });
 
     return () => controls.stop();
-  }, [inView, target, decimals, prefersReducedMotion]);
+  }, [inView, target, decimals, formattedTarget, prefersReducedMotion]);
 
   return (
     <span ref={ref} className="tabular-nums">
@@ -95,7 +91,7 @@ export const ImpactStatsBanner: React.FC<ImpactStatsBannerProps> = ({
           {stats.map((stat, idx) => (
             <motion.div
               key={stat.label}
-              initial={{ opacity: 0, y: 26, scale: 0.94 }}
+              initial={{ opacity: 0.92, y: 14, scale: 0.98 }}
               whileInView={{ opacity: 1, y: 0, scale: 1 }}
               viewport={SCROLL_VIEWPORT}
               transition={{ duration: 0.48, delay: idx * 0.08, ease: SMOOTH_EASE }}
@@ -106,12 +102,16 @@ export const ImpactStatsBanner: React.FC<ImpactStatsBannerProps> = ({
                 aria-hidden="true"
                 className="absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-surface-white/45 to-transparent"
               />
-              <span className="text-[30px] sm:text-[36px] md:text-[42px] font-extrabold leading-[1.1] tracking-[-1px] text-surface-white">
-                <AnimatedCounter
-                  target={stat.target}
-                  decimals={stat.decimals}
-                  suffix={stat.suffix}
-                />
+              <span className="text-[20px] sm:text-[23px] md:text-[25px] xl:text-[28px] font-extrabold leading-[1.15] tracking-[-0.6px] text-surface-white whitespace-nowrap">
+                {typeof stat.target === 'number' ? (
+                  <AnimatedCounter
+                    target={stat.target}
+                    decimals={stat.decimals}
+                    suffix={stat.suffix}
+                  />
+                ) : (
+                  stat.headline
+                )}
               </span>
               <span className="text-[13px] sm:text-[14px] md:text-[15px] font-medium leading-[1.4] text-surface-white/90">
                 {stat.label}
@@ -123,4 +123,3 @@ export const ImpactStatsBanner: React.FC<ImpactStatsBannerProps> = ({
     </section>
   );
 };
-

@@ -1,14 +1,18 @@
 import React from 'react';
-import { AcademiesSection } from '../components/AcademiesSection';
 import { HeroSection } from '../components/HeroSection';
 import { ImpactStatsBanner } from '../components/ImpactStatsBanner';
-import { PricingSection } from '../components/PricingSection';
+import {
+  WelcomeSection,
+  ProgrammesSection,
+  MethodologySection,
+} from '../components/HomeSections';
 import { WhyChooseSection } from '../components/WhyChooseSection';
-import { PageRoute } from '../router';
+import { FaqSection } from '../components/FaqSection';
+import type { PageRoute } from '../router';
 
 interface HomePageProps {
   onNavigate: (route: PageRoute) => void;
-  onOpenModal: (source: string, mode?: 'demo' | 'login', email?: string) => void;
+  onOpenModal: (source: string, mode?: 'demo' | 'login') => void;
 }
 
 export const HomePage: React.FC<HomePageProps> = ({
@@ -18,18 +22,16 @@ export const HomePage: React.FC<HomePageProps> = ({
   return (
     <>
       <HeroSection
-        onExploreKpis={() => onNavigate('/kpi-studio')}
-        onOpenReport={() => onNavigate('/kpi-studio')}
+        onEnquireNow={() => onOpenModal('Vel Academy Admission Enquiry', 'demo')}
+        onExploreCourses={() => onNavigate('/courses')}
         onViewResults={() => onNavigate('/results')}
       />
-
-      <WhyChooseSection />
-
       <ImpactStatsBanner />
-
-      <AcademiesSection />
-
-      <PricingSection onSelectPlan={(planName) => onOpenModal(planName, 'demo')} />
+      <WelcomeSection onNavigate={onNavigate} />
+      <ProgrammesSection onNavigate={onNavigate} />
+      <WhyChooseSection />
+      <MethodologySection />
+      <FaqSection />
     </>
   );
 };

@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useTakshila } from '../context/TakshilaContext';
-import { CORE_MODULES } from '../data/takshilaData';
 import { api, SearchResultItem } from '../lib/api';
 import { PageRoute } from '../router';
 import type { CohortId } from '../types/takshila';
@@ -34,62 +33,70 @@ interface DropdownOption {
 const COURSES_ITEMS: DropdownOption[] = [
   {
     route: '/courses',
-    label: 'All Exam Tracks',
-    description: 'Compare NEET UG, JEE Main & JEE Advanced analytics',
+    label: 'Explore All Programmes',
+    description: 'Overview of JEE, NEET, crash courses & academic tuitions',
     icon: 'grid_view',
   },
   {
-    route: '/courses/neet',
-    label: 'NEET UG Track',
-    description: '720-mark OMR & 97-unit NCERT Biology/Chem/Phy map',
-    icon: 'biotech',
-    cohortId: 'neet',
-  },
-  {
-    route: '/courses/jee-main',
-    label: 'JEE Main CBT Track',
-    description: 'NTA shift-normalized percentile & speed telemetry',
+    route: '/courses/jee',
+    label: 'JEE Coaching',
+    description: 'JEE Main & Advanced preparation in Physics, Chemistry & Maths',
     icon: 'calculate',
     cohortId: 'jee-main',
   },
   {
-    route: '/courses/jee-adv',
-    label: 'JEE Advanced Track',
-    description: 'Paper 1 + 2 partial-marking (+4/-2) & stamina engine',
-    icon: 'psychology',
-    cohortId: 'jee-adv',
+    route: '/courses/neet',
+    label: 'NEET Coaching',
+    description: 'Medical entrance coaching in Physics, Chemistry & Biology',
+    icon: 'biotech',
+    cohortId: 'neet',
   },
   {
-    route: '/modules',
-    label: '8 Diagnostic Modules',
-    description: 'AIR Predictor, OMR Vision, Guess Audit & HOD Drills',
-    icon: 'hub',
+    route: '/crash-courses',
+    label: 'Crash Courses',
+    description: 'Intensive revision, PYQ practice & mock exams for JEE & NEET',
+    icon: 'bolt',
+  },
+  {
+    route: '/tuitions',
+    label: 'Academic Tuitions',
+    description: 'School, higher secondary & board exam fundamentals',
+    icon: 'menu_book',
+  },
+];
+
+const RESULTS_ITEMS: DropdownOption[] = [
+  {
+    route: '/results',
+    label: 'Results & Achievements',
+    description: 'JEE, NEET, Board examination results & college admissions',
+    icon: 'emoji_events',
+  },
+  {
+    route: '/testimonials',
+    label: 'Testimonials',
+    description: 'Student and parent learning experiences at Vel Academy',
+    icon: 'format_quote',
   },
 ];
 
 const RESOURCES_ITEMS: DropdownOption[] = [
   {
+    route: '/resources',
+    label: 'Blogs & Resources',
+    description: 'Educational guides, exam strategies & academic FAQs',
+    icon: 'article',
+  },
+  {
     route: '/kpi-studio',
     label: 'Live KPI Studio',
-    description: 'Interactive student forecasts, heatmaps & OMR CSV scorer',
+    description: 'Interactive student forecasts, heatmaps & OMR scorer',
     icon: 'analytics',
-  },
-  {
-    route: '/resources',
-    label: 'OMR Templates & Guides',
-    description: 'Download 7-column OMR CSV schema & scoring playbooks',
-    icon: 'description',
-  },
-  {
-    route: '/pricing',
-    label: 'Pricing & ROI Calculator',
-    description: 'Academy plans & weekly counselor hours-saved estimator',
-    icon: 'payments',
   },
   {
     route: '/console',
     label: 'Director & HOD Console',
-    description: 'Manage OMR archives, HOD drills, WhatsApp logs & leads',
+    description: 'Manage batches, OMR archives & admission enquiries',
     icon: 'admin_panel_settings',
   },
 ];
@@ -102,28 +109,33 @@ export const Navbar: React.FC<NavbarProps> = ({
   onSelectKpi,
   onSelectModule,
 }) => {
-  const { user, cohorts, logout } = useTakshila();
+  const { user, logout } = useTakshila();
   const [query, setQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [openDropdown, setOpenDropdown] = useState<'courses' | 'resources' | null>(null);
-  const [mobileExpanded, setMobileExpanded] = useState<'courses' | 'resources' | null>(null);
+  const [openDropdown, setOpenDropdown] = useState<'courses' | 'results' | 'resources' | null>(null);
+  const [mobileExpanded, setMobileExpanded] = useState<'courses' | 'results' | 'resources' | null>(null);
   const [remoteResults, setRemoteResults] = useState<SearchResultItem[] | null>(null);
   const navRef = useRef<HTMLDivElement>(null);
 
   const isCoursesActive =
     currentRoute === '/courses' ||
     currentRoute.startsWith('/courses/') ||
+    currentRoute === '/crash-courses' ||
+    currentRoute === '/tuitions' ||
     currentRoute === '/modules';
+
+  const isResultsActive =
+    currentRoute === '/results' ||
+    currentRoute === '/testimonials' ||
+    currentRoute === '/academies';
 
   const isResourcesActive =
     currentRoute === '/resources' ||
     currentRoute === '/kpi-studio' ||
     currentRoute === '/pricing' ||
     currentRoute === '/console';
-
-  const isResultsActive = currentRoute === '/results' || currentRoute === '/academies';
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -172,77 +184,101 @@ export const Navbar: React.FC<NavbarProps> = ({
   }, [query]);
 
   const localSearchItems: SearchItem[] = useMemo(() => {
-    const items: SearchItem[] = [];
-
-    (['neet', 'jee-main', 'jee-adv'] as CohortId[]).forEach((cohortId) => {
-      const cohort = cohorts[cohortId];
-      if (!cohort) return;
-      items.push({
-        id: `cohort-${cohortId}`,
-        label: `${cohort.tag} — ${cohort.batchName}`,
-        category: 'KPI Studio',
-        action: () => {
-          onSelectCohort(cohortId);
-          onNavigate('/kpi-studio');
-        },
-      });
-    });
-
-    CORE_MODULES.forEach((mod) => {
-      items.push({
-        id: `mod-${mod.id}`,
-        label: mod.title,
-        category: 'Module',
-        action: () => {
-          onSelectModule(mod.id);
-          onSelectKpi(mod.linkedKpiIndex);
-          onNavigate('/modules');
-        },
-      });
-    });
-
-    items.push(
+    const items: SearchItem[] = [
       {
         id: 'nav-about',
-        label: 'About Takshila IQ',
+        label: 'About Vel Academy (25+ Years Legacy)',
         category: 'About',
         action: () => onNavigate('/about'),
       },
       {
+        id: 'nav-jee',
+        label: 'JEE Main & Advanced Coaching',
+        category: 'Courses',
+        action: () => {
+          onSelectCohort('jee-main');
+          onNavigate('/courses/jee');
+        },
+      },
+      {
+        id: 'nav-neet',
+        label: 'NEET UG Medical Coaching',
+        category: 'Courses',
+        action: () => {
+          onSelectCohort('neet');
+          onNavigate('/courses/neet');
+        },
+      },
+      {
+        id: 'nav-crash',
+        label: 'Intensive JEE & NEET Crash Courses',
+        category: 'Courses',
+        action: () => onNavigate('/crash-courses'),
+      },
+      {
+        id: 'nav-tuitions',
+        label: 'Academic Tuition Programmes',
+        category: 'Courses',
+        action: () => onNavigate('/tuitions'),
+      },
+      {
+        id: 'nav-faculty',
+        label: 'Our Teaching Faculty & Philosophy',
+        category: 'Faculty',
+        action: () => onNavigate('/faculty'),
+      },
+      {
         id: 'nav-results',
-        label: 'Verified Academy Results & Case Studies',
+        label: 'Student Results & Achievements',
         category: 'Results',
         action: () => onNavigate('/results'),
       },
-      ...(user
-        ? [
-          {
-            id: 'nav-resources',
-            label: 'OMR Templates & Playbooks',
-            category: 'Resources',
-            action: () => onNavigate('/resources'),
-          },
-        ]
-        : []),
       {
-        id: 'nav-pricing',
-        label: 'Institute Plans & ROI Calculator',
-        category: 'Pricing',
-        action: () => onNavigate('/pricing'),
+        id: 'nav-testimonials',
+        label: 'Student & Parent Testimonials',
+        category: 'Testimonials',
+        action: () => onNavigate('/testimonials'),
+      },
+      {
+        id: 'nav-admissions',
+        label: 'Admissions & Enquiry Form',
+        category: 'Admissions',
+        action: () => onNavigate('/admissions'),
       },
       {
         id: 'nav-contact',
-        label: 'Contact & Schedule Sunday Audit',
+        label: 'Contact Vel Academy',
         category: 'Contact',
         action: () => onNavigate('/contact'),
       },
-    );
+      ...(user
+        ? [
+            {
+              id: 'nav-resources',
+              label: 'Blogs & Study Resources',
+              category: 'Resources',
+              action: () => onNavigate('/resources'),
+            },
+          ]
+        : []),
+    ];
 
     return items;
-}, [cohorts, user, onNavigate, onSelectCohort, onSelectKpi, onSelectModule]);
+  }, [user, onNavigate, onSelectCohort]);
 
-const filteredItems: SearchItem[] = useMemo(() => {
-  if (remoteResults) {
+  const filteredItems: SearchItem[] = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return [];
+
+    const localMatches = localSearchItems.filter(
+      (item) =>
+        item.label.toLowerCase().includes(q) || item.category.toLowerCase().includes(q),
+    );
+
+    if (localMatches.length > 0 || !remoteResults) {
+      return localMatches.slice(0, 6);
+    }
+
     return remoteResults
       .filter((item) => Boolean(user) || item.route !== '/resources')
       .map((item) => ({
@@ -255,51 +291,43 @@ const filteredItems: SearchItem[] = useMemo(() => {
           if (typeof item.linkedKpiIndex === 'number') onSelectKpi(item.linkedKpiIndex);
           onNavigate(item.route);
         },
-      }));
-  }
+      }))
+      .slice(0, 6);
+  }, [remoteResults, query, localSearchItems, user, onNavigate, onSelectCohort, onSelectKpi, onSelectModule]);
 
-  const q = query.trim().toLowerCase();
-  if (!q) return [];
-  return localSearchItems
-    .filter(
-      (item) =>
-        item.label.toLowerCase().includes(q) || item.category.toLowerCase().includes(q),
-    )
-    .slice(0, 6);
-}, [remoteResults, query, localSearchItems, onNavigate, onSelectCohort, onSelectKpi, onSelectModule]);
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' && filteredItems.length > 0) {
+      e.preventDefault();
+      filteredItems[0].action();
+      setQuery('');
+      setSearchFocused(false);
+    } else if (e.key === 'Escape') {
+      setSearchFocused(false);
+    }
+  };
 
-const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-  if (e.key === 'Enter' && filteredItems.length > 0) {
-    e.preventDefault();
-    filteredItems[0].action();
-    setQuery('');
-    setSearchFocused(false);
-  } else if (e.key === 'Escape') {
-    setSearchFocused(false);
-  }
-};
+  const handleNavClick = (route: PageRoute, cohortId?: CohortId) => {
+    if (cohortId) onSelectCohort(cohortId);
+    onNavigate(route);
+    setOpenDropdown(null);
+    setMobileMenuOpen(false);
+  };
 
-const handleNavClick = (route: PageRoute, cohortId?: CohortId) => {
-  if (cohortId) onSelectCohort(cohortId);
-  onNavigate(route);
-  setOpenDropdown(null);
-  setMobileMenuOpen(false);
-};
+  const handleLogout = async () => {
+    await logout();
+    if (currentRoute === '/console' || currentRoute === '/resources') {
+      onNavigate('/');
+    }
+  };
 
-const handleLogout = async () => {
-  await logout();
-  if (currentRoute === '/console') {
-    onNavigate('/');
-  }
-};
+  const linkClass = (active: boolean) =>
+    `text-[14px] font-semibold tracking-normal transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 inline-flex items-center gap-0.5 cursor-pointer ${
+      active
+        ? 'text-royal-primary border-royal-vivid'
+        : 'text-ink-secondary hover:text-royal-primary border-transparent'
+    }`;
 
-const linkClass = (active: boolean) =>
-  `text-[14px] lg:text-[15px] font-semibold tracking-normal transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 inline-flex items-center gap-0.5 cursor-pointer ${active
-    ? 'text-royal-primary border-royal-vivid'
-    : 'text-ink-secondary hover:text-royal-primary border-transparent'
-  }`;
-
-return (
+  return (
     <header
       ref={navRef}
       className="sticky top-0 z-40 w-full max-w-full bg-surface-white/95 backdrop-blur-sm border-b border-border-soft"
@@ -316,10 +344,10 @@ return (
             className="flex flex-col min-w-0"
           >
             <span className="text-[18px] font-extrabold tracking-tight uppercase text-ink-primary leading-tight">
-              Takshila IQ
+              Vel Academy
             </span>
-            <span className="text-[10px] font-semibold tracking-[0.8px] text-ink-secondary uppercase">
-              NEET &amp; JEE ANALYTICS
+            <span className="text-[10px] font-semibold tracking-[0.8px] text-royal-vivid uppercase">
+              25+ YEARS OF EXCELLENCE
             </span>
           </a>
 
@@ -338,9 +366,9 @@ return (
             <button
               type="button"
               onClick={() =>
-                user ? handleNavClick('/console') : onOpenModal('Director Login', 'login')
+                user ? handleNavClick('/console') : onOpenModal('Vel Academy Portal Login', 'login')
               }
-              aria-label={user ? 'Open Director Console' : 'Director Sign In'}
+              aria-label={user ? 'Open Portal Console' : 'Portal Sign In'}
               className="relative w-9 h-9 rounded-full flex items-center justify-center text-ink-primary hover:bg-surface-subtle transition-colors cursor-pointer"
             >
               <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
@@ -392,8 +420,8 @@ return (
                     onFocus={() => setSearchFocused(true)}
                     onBlur={() => setTimeout(() => setSearchFocused(false), 180)}
                     onKeyDown={handleKeyDown}
-                    aria-label="Search NEET, JEE, or OMR KPIs"
-                    placeholder="Search NEET, JEE, courses & KPIs..."
+                    aria-label="Search JEE, NEET, crash courses, or admissions"
+                    placeholder="Search JEE, NEET, crash courses..."
                     className="w-full bg-transparent border-0 p-0 text-xs text-ink-primary placeholder:text-ink-secondary focus:outline-none focus:ring-0"
                   />
                   {query && (
@@ -411,10 +439,10 @@ return (
                 </div>
                 <button
                   type="button"
-                  onClick={() => onOpenModal('Book Academy Demo', 'demo')}
-                  className="px-3.5 py-2 rounded-full bg-royal-primary text-surface-white text-[11px] font-bold whitespace-nowrap cursor-pointer"
+                  onClick={() => handleNavClick('/admissions')}
+                  className="px-3.5 py-2 rounded-full bg-royal-vivid text-surface-white text-[11px] font-bold whitespace-nowrap cursor-pointer"
                 >
-                  Book Demo
+                  Enquire Now
                 </button>
               </div>
 
@@ -444,7 +472,7 @@ return (
                     ))
                   ) : (
                     <div className="px-3.5 py-2.5 text-xs text-ink-secondary">
-                      No matching KPI or exam track found.
+                      No matching programme or page found.
                     </div>
                   )}
                 </div>
@@ -455,8 +483,8 @@ return (
       </div>
 
       {/* Desktop Header (>= lg) */}
-      <div className="hidden lg:flex max-w-7xl mx-auto px-6 h-16 items-center justify-between gap-4">
-        <div className="flex items-center gap-7">
+      <div className="hidden lg:flex max-w-[1280px] mx-auto px-6 h-16 items-center justify-between gap-4">
+        <div className="flex items-center gap-6">
           <a
             href="/"
             onClick={(e) => {
@@ -474,13 +502,18 @@ return (
                 school
               </span>
             </div>
-            <span className="font-sans text-lg font-extrabold tracking-tight text-royal-primary whitespace-nowrap">
-              Takshila IQ
-            </span>
+            <div className="flex flex-col">
+              <span className="font-sans text-[17px] font-extrabold tracking-tight text-ink-primary whitespace-nowrap leading-none">
+                Vel Academy
+              </span>
+              <span className="text-[9px] font-bold tracking-[0.7px] text-royal-vivid uppercase whitespace-nowrap mt-0.5">
+                25+ Years Excellence
+              </span>
+            </div>
           </a>
 
-          {/* Primary Desktop Navigation: Home, About, Courses ▾, Results, Resources ▾, Contact */}
-          <nav aria-label="Primary" className="hidden lg:flex items-center gap-5">
+          {/* Primary Desktop Navigation */}
+          <nav aria-label="Primary" className="hidden lg:flex items-center gap-4 xl:gap-5">
             <a
               href="/"
               onClick={(e) => {
@@ -591,19 +624,102 @@ return (
             </div>
 
             <a
-              href="/results"
+              href="/faculty"
               onClick={(e) => {
                 if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                 e.preventDefault();
-                handleNavClick('/results');
+                handleNavClick('/faculty');
               }}
-              aria-current={isResultsActive ? 'page' : undefined}
-              className={linkClass(isResultsActive)}
+              aria-current={currentRoute === '/faculty' ? 'page' : undefined}
+              className={linkClass(currentRoute === '/faculty')}
             >
-              Results
+              Faculty
             </a>
 
-            {/* Resources ▾ Dropdown (shown after sign-in) */}
+            {/* Results ▾ Dropdown */}
+            <div
+              className="relative"
+              onMouseEnter={() => setOpenDropdown('results')}
+              onMouseLeave={() => setOpenDropdown((prev) => (prev === 'results' ? null : prev))}
+            >
+              <button
+                type="button"
+                aria-expanded={openDropdown === 'results'}
+                aria-haspopup="menu"
+                onClick={() =>
+                  setOpenDropdown((prev) => (prev === 'results' ? null : 'results'))
+                }
+                className={linkClass(isResultsActive)}
+              >
+                <span>Results</span>
+                <span
+                  className={`material-symbols-outlined text-base transition-transform ${
+                    openDropdown === 'results' ? 'rotate-180' : ''
+                  }`}
+                  aria-hidden="true"
+                >
+                  expand_more
+                </span>
+              </button>
+
+              <AnimatePresence>
+                {openDropdown === 'results' && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 4 }}
+                    transition={{ duration: 0.16, ease: SMOOTH_EASE }}
+                    role="menu"
+                    className="absolute left-0 top-full pt-2 w-72 z-50"
+                  >
+                    <div className="p-2 rounded-lg bg-surface-white border border-border-soft soft-card-shadow flex flex-col gap-0.5">
+                      {RESULTS_ITEMS.map((item) => {
+                        const isItemActive = currentRoute === item.route;
+                        return (
+                          <a
+                            key={item.route}
+                            href={item.route}
+                            role="menuitem"
+                            onClick={(e) => {
+                              if (
+                                e.metaKey ||
+                                e.ctrlKey ||
+                                e.shiftKey ||
+                                e.altKey ||
+                                e.button !== 0
+                              ) {
+                                return;
+                              }
+                              e.preventDefault();
+                              handleNavClick(item.route);
+                            }}
+                            className={`flex items-start gap-3 p-2.5 rounded-DEFAULT transition-colors ${
+                              isItemActive
+                                ? 'bg-royal-light text-royal-primary'
+                                : 'hover:bg-surface-subtle text-ink-primary'
+                            }`}
+                          >
+                            <span className="w-8 h-8 rounded-DEFAULT bg-royal-light/80 text-royal-vivid flex items-center justify-center shrink-0 mt-0.5">
+                              <span className="material-symbols-outlined text-base" aria-hidden="true">
+                                {item.icon}
+                              </span>
+                            </span>
+                            <div className="flex flex-col">
+                              <span className="text-xs font-bold">{item.label}</span>
+                              <span className="text-[11px] text-ink-secondary leading-snug">
+                                {item.description}
+                              </span>
+                            </div>
+                          </a>
+                        );
+                      })}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {/* Resources ▾ Dropdown (shown ONLY after sign-in) */}
             {user && (
               <div
                 className="relative"
@@ -638,7 +754,7 @@ return (
                       exit={{ opacity: 0, y: 4 }}
                       transition={{ duration: 0.16, ease: SMOOTH_EASE }}
                       role="menu"
-                      className="absolute left-0 top-full pt-2 w-80 z-50"
+                      className="absolute left-0 top-full pt-2 w-72 z-50"
                     >
                       <div className="p-2 rounded-lg bg-surface-white border border-border-soft soft-card-shadow flex flex-col gap-0.5">
                         {RESOURCES_ITEMS.map((item) => {
@@ -689,6 +805,19 @@ return (
             )}
 
             <a
+              href="/admissions"
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                handleNavClick('/admissions');
+              }}
+              aria-current={currentRoute === '/admissions' ? 'page' : undefined}
+              className={linkClass(currentRoute === '/admissions')}
+            >
+              Admissions
+            </a>
+
+            <a
               href="/contact"
               onClick={(e) => {
                 if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -703,9 +832,9 @@ return (
           </nav>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <div className="relative hidden xl:block">
-            <div className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-surface-subtle border border-border-soft w-56 focus-within:border-royal-vivid focus-within:bg-surface-white transition-colors">
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-subtle border border-border-soft w-44 focus-within:border-royal-vivid focus-within:bg-surface-white transition-colors">
               <span
                 className="material-symbols-outlined text-base text-ink-secondary"
                 aria-hidden="true"
@@ -719,8 +848,8 @@ return (
                 onFocus={() => setSearchFocused(true)}
                 onBlur={() => setTimeout(() => setSearchFocused(false), 180)}
                 onKeyDown={handleKeyDown}
-                aria-label="Search NEET or JEE analytics"
-                placeholder="Search NEET, JEE, or KPIs..."
+                aria-label="Search Vel Academy programmes"
+                placeholder="Search programmes..."
                 className="w-full bg-transparent border-0 p-0 text-xs text-ink-primary placeholder:text-ink-secondary focus:outline-none focus:ring-0"
               />
               {query && (
@@ -762,7 +891,7 @@ return (
                   ))
                 ) : (
                   <div className="px-3.5 py-2.5 text-xs text-ink-secondary">
-                    No matching KPI or exam track found.
+                    No matching programme or page found.
                   </div>
                 )}
               </div>
@@ -779,12 +908,12 @@ return (
                 <span className="material-symbols-outlined text-sm" aria-hidden="true">
                   admin_panel_settings
                 </span>
-                <span>{user.academyName.split(' ')[0]} Console</span>
+                <span>Portal</span>
               </button>
               <button
                 type="button"
                 onClick={() => void handleLogout()}
-                className="px-2.5 py-1.5 text-xs font-semibold text-ink-secondary hover:text-rose-700 transition-colors whitespace-nowrap cursor-pointer"
+                className="px-2 py-1.5 text-xs font-semibold text-ink-secondary hover:text-rose-700 transition-colors whitespace-nowrap cursor-pointer"
               >
                 Sign out
               </button>
@@ -792,8 +921,8 @@ return (
           ) : (
             <button
               type="button"
-              onClick={() => onOpenModal('Director Login', 'login')}
-              className="hidden sm:inline-flex px-3 py-2 text-[14px] lg:text-[15px] font-semibold tracking-normal text-ink-primary hover:text-royal-primary transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              onClick={() => onOpenModal('Vel Academy Portal Login', 'login')}
+              className="hidden sm:inline-flex px-2.5 py-2 text-[14px] font-semibold tracking-normal text-ink-primary hover:text-royal-primary transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               Log in
             </button>
@@ -801,10 +930,10 @@ return (
 
           <button
             type="button"
-            onClick={() => onOpenModal('Book Academy Demo', 'demo')}
-            className="px-5 py-2 rounded-full bg-royal-vivid text-surface-white text-[14px] font-semibold leading-[1.4] tracking-normal shadow-[0_10px_22px_-8px_rgba(29,78,216,0.45)] hover:bg-royal-primary transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            onClick={() => onOpenModal('Vel Academy Admission Enquiry', 'demo')}
+            className="px-4 xl:px-5 py-2 rounded-full bg-royal-vivid text-surface-white text-[13.5px] font-semibold leading-[1.4] tracking-normal shadow-[0_10px_22px_-8px_rgba(29,78,216,0.45)] hover:bg-royal-primary transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Book Demo
+            Enquire Now
           </button>
 
           <button
@@ -819,160 +948,210 @@ return (
             </span>
           </button>
         </div>
-      </div >
-
-  {/* Mobile Navigation Drawer */ }
-  <AnimatePresence>
-{
-  mobileMenuOpen && (
-    <motion.div
-      initial={{ opacity: 0, height: 0 }}
-      animate={{ opacity: 1, height: 'auto' }}
-      exit={{ opacity: 0, height: 0 }}
-      transition={{ duration: 0.2, ease: SMOOTH_EASE }}
-      className="lg:hidden overflow-hidden border-t border-border-soft bg-surface-white"
-    >
-      <div className="px-6 py-4 flex flex-col gap-1.5">
-        <button
-          type="button"
-          onClick={() => handleNavClick('/')}
-          className={`w-full text-left px-3 py-2 rounded-DEFAULT text-[14px] font-semibold tracking-normal cursor-pointer ${currentRoute === '/'
-              ? 'bg-royal-light text-royal-primary'
-              : 'text-ink-secondary hover:bg-surface-subtle'
-            }`}
-        >
-          Home
-        </button>
-
-        <button
-          type="button"
-          onClick={() => handleNavClick('/about')}
-          className={`w-full text-left px-3 py-2 rounded-DEFAULT text-[14px] font-semibold tracking-normal cursor-pointer ${currentRoute === '/about'
-              ? 'bg-royal-light text-royal-primary'
-              : 'text-ink-secondary hover:bg-surface-subtle'
-            }`}
-        >
-          About
-        </button>
-
-        {/* Mobile Courses Accordion */}
-        <div>
-          <button
-            type="button"
-            onClick={() =>
-              setMobileExpanded((prev) => (prev === 'courses' ? null : 'courses'))
-            }
-            className={`w-full flex items-center justify-between px-3 py-2 rounded-DEFAULT text-[14px] font-semibold tracking-normal cursor-pointer ${isCoursesActive
-                ? 'bg-royal-light text-royal-primary'
-                : 'text-ink-secondary hover:bg-surface-subtle'
-              }`}
-          >
-            <span>Courses</span>
-            <span className="material-symbols-outlined text-base" aria-hidden="true">
-              {mobileExpanded === 'courses' ? 'expand_less' : 'expand_more'}
-            </span>
-          </button>
-          {mobileExpanded === 'courses' && (
-            <div className="pl-4 py-1 flex flex-col gap-1">
-              {COURSES_ITEMS.map((item) => (
-                <button
-                  key={item.route}
-                  type="button"
-                  onClick={() => handleNavClick(item.route, item.cohortId)}
-                  className="w-full text-left px-3 py-1.5 rounded-DEFAULT text-[13px] font-semibold text-ink-secondary hover:text-royal-primary hover:bg-surface-subtle cursor-pointer"
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <button
-          type="button"
-          onClick={() => handleNavClick('/results')}
-          className={`w-full text-left px-3 py-2 rounded-DEFAULT text-[14px] font-semibold tracking-normal cursor-pointer ${isResultsActive
-              ? 'bg-royal-light text-royal-primary'
-              : 'text-ink-secondary hover:bg-surface-subtle'
-            }`}
-        >
-          Results
-        </button>
-
-        {/* Mobile Resources Accordion (shown after sign-in) */}
-        {user && (
-          <div>
-            <button
-              type="button"
-              onClick={() =>
-                setMobileExpanded((prev) => (prev === 'resources' ? null : 'resources'))
-              }
-              className={`w-full flex items-center justify-between px-3 py-2 rounded-DEFAULT text-[14px] font-semibold tracking-normal cursor-pointer ${isResourcesActive
-                  ? 'bg-royal-light text-royal-primary'
-                  : 'text-ink-secondary hover:bg-surface-subtle'
-                }`}
-            >
-              <span>Resources</span>
-              <span className="material-symbols-outlined text-base" aria-hidden="true">
-                {mobileExpanded === 'resources' ? 'expand_less' : 'expand_more'}
-              </span>
-            </button>
-            {mobileExpanded === 'resources' && (
-              <div className="pl-4 py-1 flex flex-col gap-1">
-                {RESOURCES_ITEMS.map((item) => (
-                  <button
-                    key={item.route}
-                    type="button"
-                    onClick={() => handleNavClick(item.route)}
-                    className="w-full text-left px-3 py-1.5 rounded-DEFAULT text-[13px] font-semibold text-ink-secondary hover:text-royal-primary hover:bg-surface-subtle cursor-pointer"
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        <button
-          type="button"
-          onClick={() => handleNavClick('/contact')}
-          className={`w-full text-left px-3 py-2 rounded-DEFAULT text-[14px] font-semibold tracking-normal cursor-pointer ${currentRoute === '/contact'
-              ? 'bg-royal-light text-royal-primary'
-              : 'text-ink-secondary hover:bg-surface-subtle'
-            }`}
-        >
-          Contact
-        </button>
-
-        {user ? (
-          <button
-            type="button"
-            onClick={() => {
-              setMobileMenuOpen(false);
-              void handleLogout();
-            }}
-            className="sm:hidden w-full text-left px-3 py-2 rounded-DEFAULT text-sm font-semibold text-rose-700 hover:bg-rose-50 cursor-pointer"
-          >
-            Sign out ({user.directorName})
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={() => {
-              setMobileMenuOpen(false);
-              onOpenModal('Director Login', 'login');
-            }}
-            className="sm:hidden w-full text-left px-3 py-2 rounded-DEFAULT text-sm font-semibold text-royal-primary hover:bg-surface-subtle cursor-pointer"
-          >
-            Director Log in
-          </button>
-        )}
       </div>
-    </motion.div>
-  )
-}
-      </AnimatePresence >
-    </header >
+
+      {/* Mobile Navigation Drawer */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2, ease: SMOOTH_EASE }}
+            className="lg:hidden overflow-hidden border-t border-border-soft bg-surface-white"
+          >
+            <div className="px-6 py-4 flex flex-col gap-1.5">
+              <button
+                type="button"
+                onClick={() => handleNavClick('/')}
+                className={`w-full text-left px-3 py-2 rounded-DEFAULT text-[14px] font-semibold tracking-normal cursor-pointer ${
+                  currentRoute === '/'
+                    ? 'bg-royal-light text-royal-primary'
+                    : 'text-ink-secondary hover:bg-surface-subtle'
+                }`}
+              >
+                Home
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleNavClick('/about')}
+                className={`w-full text-left px-3 py-2 rounded-DEFAULT text-[14px] font-semibold tracking-normal cursor-pointer ${
+                  currentRoute === '/about'
+                    ? 'bg-royal-light text-royal-primary'
+                    : 'text-ink-secondary hover:bg-surface-subtle'
+                }`}
+              >
+                About Us
+              </button>
+
+              {/* Mobile Courses Accordion */}
+              <div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setMobileExpanded((prev) => (prev === 'courses' ? null : 'courses'))
+                  }
+                  className={`w-full flex items-center justify-between px-3 py-2 rounded-DEFAULT text-[14px] font-semibold tracking-normal cursor-pointer ${
+                    isCoursesActive
+                      ? 'bg-royal-light text-royal-primary'
+                      : 'text-ink-secondary hover:bg-surface-subtle'
+                  }`}
+                >
+                  <span>Courses</span>
+                  <span className="material-symbols-outlined text-base" aria-hidden="true">
+                    {mobileExpanded === 'courses' ? 'expand_less' : 'expand_more'}
+                  </span>
+                </button>
+                {mobileExpanded === 'courses' && (
+                  <div className="pl-4 py-1 flex flex-col gap-1">
+                    {COURSES_ITEMS.map((item) => (
+                      <button
+                        key={item.route}
+                        type="button"
+                        onClick={() => handleNavClick(item.route, item.cohortId)}
+                        className="w-full text-left px-3 py-1.5 rounded-DEFAULT text-[13px] font-semibold text-ink-secondary hover:text-royal-primary hover:bg-surface-subtle cursor-pointer"
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => handleNavClick('/faculty')}
+                className={`w-full text-left px-3 py-2 rounded-DEFAULT text-[14px] font-semibold tracking-normal cursor-pointer ${
+                  currentRoute === '/faculty'
+                    ? 'bg-royal-light text-royal-primary'
+                    : 'text-ink-secondary hover:bg-surface-subtle'
+                }`}
+              >
+                Our Faculty
+              </button>
+
+              {/* Mobile Results Accordion */}
+              <div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setMobileExpanded((prev) => (prev === 'results' ? null : 'results'))
+                  }
+                  className={`w-full flex items-center justify-between px-3 py-2 rounded-DEFAULT text-[14px] font-semibold tracking-normal cursor-pointer ${
+                    isResultsActive
+                      ? 'bg-royal-light text-royal-primary'
+                      : 'text-ink-secondary hover:bg-surface-subtle'
+                  }`}
+                >
+                  <span>Results &amp; Testimonials</span>
+                  <span className="material-symbols-outlined text-base" aria-hidden="true">
+                    {mobileExpanded === 'results' ? 'expand_less' : 'expand_more'}
+                  </span>
+                </button>
+                {mobileExpanded === 'results' && (
+                  <div className="pl-4 py-1 flex flex-col gap-1">
+                    {RESULTS_ITEMS.map((item) => (
+                      <button
+                        key={item.route}
+                        type="button"
+                        onClick={() => handleNavClick(item.route)}
+                        className="w-full text-left px-3 py-1.5 rounded-DEFAULT text-[13px] font-semibold text-ink-secondary hover:text-royal-primary hover:bg-surface-subtle cursor-pointer"
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Mobile Resources Accordion (shown ONLY after sign-in) */}
+              {user && (
+                <div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setMobileExpanded((prev) => (prev === 'resources' ? null : 'resources'))
+                    }
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-DEFAULT text-[14px] font-semibold tracking-normal cursor-pointer ${
+                      isResourcesActive
+                        ? 'bg-royal-light text-royal-primary'
+                        : 'text-ink-secondary hover:bg-surface-subtle'
+                    }`}
+                  >
+                    <span>Resources</span>
+                    <span className="material-symbols-outlined text-base" aria-hidden="true">
+                      {mobileExpanded === 'resources' ? 'expand_less' : 'expand_more'}
+                    </span>
+                  </button>
+                  {mobileExpanded === 'resources' && (
+                    <div className="pl-4 py-1 flex flex-col gap-1">
+                      {RESOURCES_ITEMS.map((item) => (
+                        <button
+                          key={item.route}
+                          type="button"
+                          onClick={() => handleNavClick(item.route)}
+                          className="w-full text-left px-3 py-1.5 rounded-DEFAULT text-[13px] font-semibold text-ink-secondary hover:text-royal-primary hover:bg-surface-subtle cursor-pointer"
+                        >
+                          {item.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={() => handleNavClick('/admissions')}
+                className={`w-full text-left px-3 py-2 rounded-DEFAULT text-[14px] font-semibold tracking-normal cursor-pointer ${
+                  currentRoute === '/admissions'
+                    ? 'bg-royal-light text-royal-primary'
+                    : 'text-ink-secondary hover:bg-surface-subtle'
+                }`}
+              >
+                Admissions
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleNavClick('/contact')}
+                className={`w-full text-left px-3 py-2 rounded-DEFAULT text-[14px] font-semibold tracking-normal cursor-pointer ${
+                  currentRoute === '/contact'
+                    ? 'bg-royal-light text-royal-primary'
+                    : 'text-ink-secondary hover:bg-surface-subtle'
+                }`}
+              >
+                Contact Us
+              </button>
+
+              {user ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    void handleLogout();
+                  }}
+                  className="sm:hidden w-full text-left px-3 py-2 rounded-DEFAULT text-sm font-semibold text-rose-700 hover:bg-rose-50 cursor-pointer"
+                >
+                  Sign out ({user.directorName})
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    onOpenModal('Vel Academy Portal Login', 'login');
+                  }}
+                  className="sm:hidden w-full text-left px-3 py-2 rounded-DEFAULT text-sm font-semibold text-royal-primary hover:bg-surface-subtle cursor-pointer"
+                >
+                  Portal Log in
+                </button>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
   );
 };

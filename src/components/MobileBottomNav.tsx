@@ -1,5 +1,4 @@
 import React from 'react';
-import { useTakshila } from '../context/TakshilaContext';
 import type { PageRoute } from '../router';
 
 interface MobileBottomNavProps {
@@ -11,13 +10,16 @@ interface MobileBottomNavProps {
 export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
   currentRoute,
   onNavigate,
-  onOpenLogin,
 }) => {
-  const { user } = useTakshila();
-
-  const isCourses = currentRoute === '/courses' || currentRoute.startsWith('/courses/') || currentRoute === '/modules';
-  const isResults = currentRoute === '/results' || currentRoute === '/academies';
-  const isProfile = currentRoute === '/console' || currentRoute === '/contact';
+  const isCourses =
+    currentRoute === '/courses' ||
+    currentRoute.startsWith('/courses/') ||
+    currentRoute === '/crash-courses' ||
+    currentRoute === '/tuitions';
+  const isResults =
+    currentRoute === '/results' ||
+    currentRoute === '/testimonials' ||
+    currentRoute === '/academies';
 
   return (
     <nav
@@ -67,30 +69,30 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           <span>Courses</span>
         </button>
 
-        {/* 3. Center Elevated Action: KPI Studio */}
+        {/* 3. Center Elevated Action: Admissions / Enquire */}
         <div className="flex flex-col items-center justify-end -mt-5">
           <button
             type="button"
-            onClick={() => onNavigate('/kpi-studio')}
-            aria-label="Open Live KPI Studio"
+            onClick={() => onNavigate('/admissions')}
+            aria-label="Open Admission Enquiry"
             className={`w-12 h-12 rounded-full flex items-center justify-center shadow-lg ring-4 ring-surface-white transition-transform active:scale-95 cursor-pointer ${
-              currentRoute === '/kpi-studio'
+              currentRoute === '/admissions'
                 ? 'bg-royal-vivid text-surface-white'
                 : 'bg-royal-primary text-surface-white hover:bg-royal-vivid'
             }`}
           >
             <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
-              analytics
+              edit_document
             </span>
           </button>
           <span
             className={`text-[10px] mt-1 ${
-              currentRoute === '/kpi-studio'
+              currentRoute === '/admissions'
                 ? 'font-bold text-royal-primary'
                 : 'font-semibold text-ink-secondary'
             }`}
           >
-            Studio
+            Enquire
           </span>
         </div>
 
@@ -115,36 +117,27 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           <span>Results</span>
         </button>
 
-        {/* 5. Profile / Console */}
+        {/* 5. Contact */}
         <button
           type="button"
-          onClick={() => (user ? onNavigate('/console') : onOpenLogin())}
-          className={`relative flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] cursor-pointer transition-colors ${
-            isProfile
+          onClick={() => onNavigate('/contact')}
+          className={`flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] cursor-pointer transition-colors ${
+            currentRoute === '/contact'
               ? 'text-royal-primary font-bold'
               : 'text-ink-secondary hover:text-royal-primary font-medium'
           }`}
         >
-          <span className="relative">
-            <span
-              className={`material-symbols-outlined text-[21px] ${
-                isProfile ? 'material-symbols-filled' : ''
-              }`}
-              aria-hidden="true"
-            >
-              person
-            </span>
-            {user && (
-              <span
-                className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-emerald-pos ring-2 ring-surface-white"
-                aria-hidden="true"
-              />
-            )}
+          <span
+            className={`material-symbols-outlined text-[21px] ${
+              currentRoute === '/contact' ? 'material-symbols-filled' : ''
+            }`}
+            aria-hidden="true"
+          >
+            call
           </span>
-          <span>{user ? 'Console' : 'Account'}</span>
+          <span>Contact</span>
         </button>
       </div>
     </nav>
   );
 };
-

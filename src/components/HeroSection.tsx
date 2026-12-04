@@ -8,8 +8,8 @@ import meghnaImg from '../assets/images/student-meghna.jpg';
 import { SMOOTH_EASE, StaggerGrid, StaggerItem } from './MotionPrimitives';
 
 interface HeroSectionProps {
-  onExploreKpis: () => void;
-  onOpenReport: () => void;
+  onEnquireNow: () => void;
+  onExploreCourses: () => void;
   onViewResults?: () => void;
 }
 
@@ -24,59 +24,59 @@ interface HeroSlide {
 }
 
 const TOP_STUDENTS = [
-  { id: 'aarav', name: 'Aarav Deshmukh', rank: 'AIR 18', photo: aaravImg },
-  { id: 'ananya', name: 'Ananya Iyer', rank: 'AIR 42', photo: ananyaImg },
-  { id: 'kabir', name: 'Kabir Malhotra', rank: '99.94 %ile', photo: kabirImg },
-  { id: 'meghna', name: 'Meghna Reddy', rank: 'AIR 116', photo: meghnaImg },
+  { id: 'aarav', name: 'Engineering Aspirant', rank: 'JEE Coaching', photo: aaravImg },
+  { id: 'ananya', name: 'Medical Aspirant', rank: 'NEET UG', photo: ananyaImg },
+  { id: 'kabir', name: 'Science Scholar', rank: 'Crash Course', photo: kabirImg },
+  { id: 'meghna', name: 'Board & Entrance Prep', rank: 'Academic Tuition', photo: meghnaImg },
 ];
 
 const HERO_SLIDES: HeroSlide[] = [
   {
     id: 'academy-hall',
-    eyebrow: 'SANKALP A1 · NTA 2026',
-    title: 'NEET & JEE Study Hall',
-    meta: '142 Top-1K · 18s OMR Sync',
+    eyebrow: 'VEL ACADEMY · 25+ YEARS',
+    title: 'Classroom & Study Excellence',
+    meta: 'JEE · NEET · Crash Courses · Tuitions',
     photo: academyHeroImg,
     mobileFrameClass: 'object-[55%_center] scale-[1.38] -translate-y-[16%]',
     isGroupScene: true,
   },
   {
     id: 'aarav',
-    eyebrow: 'NEET UG · AIR 18',
-    title: 'Aarav Deshmukh',
-    meta: '710 / 720 · Sankalp A1',
+    eyebrow: 'JEE COACHING',
+    title: 'JEE Main & Advanced',
+    meta: 'Physics · Chemistry · Mathematics',
     photo: aaravImg,
     mobileFrameClass: 'object-[50%_18%] scale-[1.24] -translate-y-[10.5%]',
   },
   {
     id: 'ananya',
-    eyebrow: 'NEET UG · AIR 42',
-    title: 'Ananya Iyer',
-    meta: '702 / 720 · Sankalp A1',
+    eyebrow: 'NEET UG COACHING',
+    title: 'Medical Entrance Prep',
+    meta: 'Physics · Chemistry · Botany & Zoology',
     photo: ananyaImg,
     mobileFrameClass: 'object-[50%_18%] scale-[1.30] -translate-y-[14%]',
   },
   {
     id: 'kabir',
-    eyebrow: 'JEE MAIN · 99.94 %ILE',
-    title: 'Kabir Malhotra',
-    meta: '292 / 300 · Arjuna M1',
+    eyebrow: 'INTENSIVE REVISION',
+    title: 'JEE & NEET Crash Courses',
+    meta: '5-Phase Revision & Mock Tests',
     photo: kabirImg,
     mobileFrameClass: 'object-[50%_18%] scale-[1.20] -translate-y-[7%]',
   },
   {
     id: 'meghna',
-    eyebrow: 'JEE ADV · AIR 116',
-    title: 'Meghna Reddy',
-    meta: '318 / 360 · Chanakya X',
+    eyebrow: 'STRONG FOUNDATIONS',
+    title: 'Academic Tuitions',
+    meta: 'School · Higher Secondary · Boards',
     photo: meghnaImg,
     mobileFrameClass: 'object-[50%_18%] scale-[1.25] -translate-y-[11%]',
   },
 ];
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
-  onExploreKpis,
-  onOpenReport,
+  onEnquireNow,
+  onExploreCourses,
   onViewResults,
 }) => {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -100,19 +100,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         onMouseLeave={() => setIsPaused(false)}
         className="md:hidden relative bg-surface-white overflow-hidden"
       >
-        <div className="relative min-h-[max(60svh,530px)] sm:min-h-[560px] px-4 pt-56 pb-5 flex flex-col justify-end">
+        <div className="relative min-h-[max(63svh,545px)] sm:min-h-[580px] px-4 pt-56 pb-5 flex flex-col justify-end">
           {/* Edge-to-Edge Popping Visual Across Full Top Showcase */}
           <div
-            onClick={() => (onViewResults ? onViewResults() : onExploreKpis())}
+            onClick={() => (onViewResults ? onViewResults() : onExploreCourses())}
             className="absolute inset-0 overflow-hidden cursor-pointer"
           >
-            <AnimatePresence mode="wait">
+            <AnimatePresence initial={false}>
               <motion.div
                 key={`m-${currentSlide.id}`}
-                initial={{ opacity: 0, scale: 0.96, y: 10 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 1.03, y: -8 }}
-                transition={{ duration: 0.42, ease: SMOOTH_EASE }}
+                initial={{ opacity: 0, scale: 1.02 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.45, ease: SMOOTH_EASE }}
                 className="absolute inset-0"
               >
                 <img
@@ -130,7 +130,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             />
             <div
               aria-hidden="true"
-              className="absolute inset-x-0 bottom-0 h-[295px] sm:h-[305px] bg-gradient-to-t from-surface-white via-surface-white/95 via-55% to-transparent pointer-events-none z-10"
+              className="absolute inset-x-0 bottom-0 h-[310px] sm:h-[320px] bg-gradient-to-t from-surface-white via-surface-white/97 via-60% to-transparent pointer-events-none z-10"
             />
           </div>
 
@@ -172,42 +172,43 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     : 'bg-ink-primary text-surface-white'
                 }`}
               >
-                <span className="font-bold text-amber-badge tabular-nums">142</span>
-                <span>Top-1K Scholars</span>
+                <span className="font-bold text-amber-badge tabular-nums">25+ Years</span>
+                <span>Excellence in Teaching</span>
               </button>
             </div>
 
             <h1 className="type-hero text-ink-primary drop-shadow-[0_1px_14px_rgba(255,255,255,0.96)]">
-              Predict Top Ranks.
+              Your Ambition.
               <br />
-              <span className="text-royal-primary">Empower Every Batch.</span>
+              Our Guidance.{' '}
+              <span className="text-royal-primary">Your Success.</span>
             </h1>
 
-            <p className="text-[15px] font-normal leading-[1.55] tracking-normal text-ink-secondary max-w-[330px]">
-              OMR &amp; CBT telemetry with calibrated AIR forecasts in 18s.
+            <p className="text-[15px] font-normal leading-[1.55] tracking-normal text-ink-secondary max-w-[335px]">
+              Specialised coaching for JEE, NEET, crash courses and academic tuitions backed by 25+ years of excellence.
             </p>
 
             {/* Comfortable Dual CTA Row Without Crowding Dots */}
             <div className="w-full pt-1.5 grid grid-cols-2 gap-2.5 pointer-events-auto">
               <button
                 type="button"
-                onClick={onExploreKpis}
+                onClick={onEnquireNow}
                 className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-royal-vivid text-surface-white text-[14px] font-semibold leading-[1.4] tracking-normal shadow-[0_12px_26px_-8px_rgba(29,78,216,0.55)] cursor-pointer whitespace-nowrap"
               >
-                <span>Explore Live KPIs</span>
+                <span>Enquire Now</span>
                 <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                   north_east
                 </span>
               </button>
               <button
                 type="button"
-                onClick={onOpenReport}
+                onClick={onExploreCourses}
                 className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-surface-white border border-border-soft text-ink-primary text-[14px] font-semibold leading-[1.4] tracking-normal shadow-2xs cursor-pointer whitespace-nowrap"
               >
                 <span className="material-symbols-outlined text-[16px] text-royal-vivid" aria-hidden="true">
-                  upload_file
+                  menu_book
                 </span>
-                <span>OMR CSV</span>
+                <span>Explore Courses</span>
               </button>
             </div>
           </div>
@@ -220,19 +221,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         onMouseLeave={() => setIsPaused(false)}
         className="hidden md:block relative bg-surface-white min-h-[510px] lg:min-h-[545px]"
       >
-        {/* Seamless Feathered Right-Side Stage: Classroom First -> Top Student Portraits Pop In/Out */}
+        {/* Seamless Feathered Right-Side Stage: Classroom First -> Student Portraits Pop In/Out */}
         <div
-          onClick={() => (onViewResults ? onViewResults() : onExploreKpis())}
+          onClick={() => (onViewResults ? onViewResults() : onExploreCourses())}
           className={`absolute inset-y-0 right-0 overflow-hidden cursor-pointer transition-all duration-500 ${
             currentSlide.isGroupScene ? 'w-[64%] lg:w-[62%]' : 'w-[56%] lg:w-[54%]'
           }`}
         >
-          <AnimatePresence mode="wait">
+          <AnimatePresence initial={false}>
             <motion.div
               key={`hero-slide-${currentSlide.id}`}
-              initial={{ opacity: 0, scale: 0.96, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 1.03, y: -10 }}
+              initial={{ opacity: 0, scale: 1.02 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0 }}
               transition={{ duration: 0.45, ease: SMOOTH_EASE }}
               className="absolute inset-0"
             >
@@ -263,13 +264,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
           {/* Seamless Integrated Caption */}
           <div className="absolute bottom-7 right-8 z-20 text-right pointer-events-none">
-            <AnimatePresence mode="wait">
+            <AnimatePresence initial={false}>
               <motion.div
                 key={`caption-${currentSlide.id}`}
-                initial={{ opacity: 0, y: 8 }}
+                initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.3, ease: SMOOTH_EASE }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.25, ease: SMOOTH_EASE }}
                 className="flex flex-col items-end gap-0.5"
               >
                 <span className="type-label-upper text-royal-vivid">
@@ -331,8 +332,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                       : 'bg-ink-primary text-surface-white hover:bg-royal-primary'
                   }`}
                 >
-                  <span className="font-bold text-amber-badge tabular-nums">142</span>
-                  <span>Top-1K AIR Scholars</span>
+                  <span className="font-bold text-amber-badge tabular-nums">25+ Years</span>
+                  <span>of Excellence in Teaching</span>
                 </button>
               </div>
             </StaggerItem>
@@ -340,17 +341,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             {/* Editorial Display Headline */}
             <StaggerItem y={18}>
               <h1 className="type-hero text-ink-primary text-balance">
-                Predict Top Ranks.
-                <br />
-                <span className="text-royal-primary">Empower Every Batch.</span>
+                Your Ambition. Our Guidance.{' '}
+                <span className="text-royal-primary">Your Success.</span>
               </h1>
             </StaggerItem>
 
             {/* Concise Subtitle */}
             <StaggerItem y={16}>
-              <p className="text-[15px] md:text-[16px] text-ink-secondary max-w-lg leading-[1.7] tracking-normal font-normal">
-                Turn Sunday OMR &amp; CBT mock tests into calibrated rank forecasts, NCERT heatmaps,
-                and automated WhatsApp parent briefings.
+              <p className="text-[15px] md:text-[16px] text-ink-secondary max-w-xl leading-[1.7] tracking-normal font-normal">
+                Build a stronger academic foundation and prepare confidently for your future with
+                Vel Academy — specialised coaching for JEE, NEET, intensive crash courses and
+                academic tuitions.
               </p>
             </StaggerItem>
 
@@ -362,10 +363,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   whileHover={{ y: -2 }}
                   whileTap={{ scale: 0.98 }}
                   transition={{ duration: 0.2, ease: SMOOTH_EASE }}
-                  onClick={onExploreKpis}
+                  onClick={onEnquireNow}
                   className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-royal-vivid text-surface-white text-[14px] font-semibold leading-[1.4] tracking-normal hover:bg-royal-primary transition-colors shadow-[0_12px_28px_-8px_rgba(29,78,216,0.5)] cursor-pointer whitespace-nowrap"
                 >
-                  <span>Explore Live KPIs</span>
+                  <span>Admissions Open – Enquire Now</span>
                   <span className="material-symbols-outlined text-base" aria-hidden="true">
                     north_east
                   </span>
@@ -376,43 +377,49 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   whileHover={{ y: -2 }}
                   whileTap={{ scale: 0.98 }}
                   transition={{ duration: 0.2, ease: SMOOTH_EASE }}
-                  onClick={onOpenReport}
+                  onClick={onExploreCourses}
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-surface-white/95 border border-border-soft text-ink-primary text-[14px] font-semibold leading-[1.4] tracking-normal hover:border-royal-vivid hover:text-royal-primary transition-colors shadow-xs cursor-pointer whitespace-nowrap"
                 >
                   <span className="material-symbols-outlined text-base text-royal-vivid" aria-hidden="true">
-                    upload_file
+                    menu_book
                   </span>
-                  <span>Test Sample OMR CSV</span>
+                  <span>Explore Our Courses</span>
                 </motion.button>
               </div>
             </StaggerItem>
 
-            {/* Clean Editorial Bottom Metrics Strip */}
+            {/* Clean Editorial Bottom Trust Indicators */}
             <StaggerItem y={14}>
-              <div className="flex items-center gap-8 pt-6 mt-2 border-t border-border-soft/80 max-w-lg">
+              <div className="flex items-center gap-7 pt-6 mt-2 border-t border-border-soft/80 max-w-xl">
                 <div className="flex flex-col">
                   <span className="type-stat text-ink-primary">
-                    140+
+                    25+ Years
                   </span>
-                  <span className="text-[12px] font-medium leading-[1.4] text-ink-secondary">Partner centers</span>
+                  <span className="text-[12px] font-medium leading-[1.4] text-ink-secondary">
+                    Excellence in Teaching
+                  </span>
                 </div>
 
                 <div className="h-9 w-px bg-border-soft" aria-hidden="true" />
 
                 <div className="flex flex-col">
-                  <span className="type-stat text-ink-primary">
-                    18 sec
+                  <span className="type-stat text-royal-primary">
+                    JEE &amp; NEET
                   </span>
-                  <span className="text-[12px] font-medium leading-[1.4] text-ink-secondary">OMR sync time</span>
+                  <span className="text-[12px] font-medium leading-[1.4] text-ink-secondary">
+                    Focused Preparation
+                  </span>
                 </div>
 
                 <div className="h-9 w-px bg-border-soft" aria-hidden="true" />
 
                 <div className="flex flex-col">
                   <span className="type-stat text-emerald-pos">
-                    94.2%
+                    Student First
                   </span>
-                  <span className="text-[12px] font-medium leading-[1.4] text-ink-secondary">AIR accuracy</span>
+                  <span className="text-[12px] font-medium leading-[1.4] text-ink-secondary">
+                    Concept-Based Approach
+                  </span>
                 </div>
               </div>
             </StaggerItem>
