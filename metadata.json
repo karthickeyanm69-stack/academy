@@ -1,0 +1,6 @@
+{
+  "name": "Takshila IQ",
+  "description": "AI analytics for NEET & JEE academies — instant OMR ingestion, All-India Rank forecasts, NCERT chapter heatmaps, and automated WhatsApp parent briefings.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
