@@ -204,11 +204,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </button>
             </div>
 
-            <h1 className="type-hero text-ink-primary drop-shadow-[0_1px_14px_rgba(255,255,255,0.96)]">
-              Your Ambition.
-              <br />
-              Our Guidance.{' '}
-              <span className="text-royal-primary">Your Success.</span>
+            <h1 className="font-extrabold text-[30px] sm:text-[36px] leading-[1.12] tracking-[-0.03em] text-ink-primary drop-shadow-[0_1px_14px_rgba(255,255,255,0.96)]">
+              <span>Your Ambition. Our Guidance.</span>
+              <span className="block mt-0.5 text-royal-primary">Your Success.</span>
             </h1>
 
             {/* Comfortable Dual CTA Row Without Crowding Dots */}
@@ -315,12 +313,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </div>
         </div>
 
-        {/* Left Foreground Content Column */}
+        {/* Left Foreground Content Column (headline widens cleanly onto light wall background; prose stays over pure white) */}
         <div className="relative z-20 max-w-7xl mx-auto px-6 py-12 lg:py-16 flex items-center justify-between pointer-events-none">
           <StaggerGrid
             stagger={0.07}
             delayChildren={0.02}
-            className="max-w-2xl flex flex-col gap-5 pointer-events-auto"
+            className="w-full max-w-[780px] flex flex-col gap-5 pointer-events-auto"
           >
             {/* Overlapping Avatar Stack + Scholar Pill */}
             <StaggerItem y={14}>
@@ -371,20 +369,27 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </div>
             </StaggerItem>
 
-            {/* Editorial Display Headline */}
+            {/* Editorial 2-Line Asymmetric Display Headline flowing across white mist onto open photo wall */}
             <StaggerItem y={18}>
-              <p className="type-label-upper text-royal-vivid mb-1.5">
-                Empowering Minds. Shaping Futures.
-              </p>
-              <h1 className="type-hero text-ink-primary text-balance">
-                Your Ambition. Our Guidance.{' '}
-                <span className="text-royal-primary">Your Success.</span>
+              <div className="mb-2 flex items-center gap-2.5">
+                <span className="h-[1.5px] w-6 bg-royal-vivid/65 rounded-full" aria-hidden="true" />
+                <p className="type-label-upper text-royal-vivid">
+                  Empowering Minds. Shaping Futures.
+                </p>
+              </div>
+              <h1 className="font-extrabold text-[32px] lg:text-[42px] xl:text-[52px] leading-[1.08] tracking-[-0.03em] text-ink-primary [text-shadow:0_2px_18px_rgba(255,255,255,0.94)]">
+                <span className="block md:whitespace-nowrap">
+                  Your Ambition. Our Guidance.
+                </span>
+                <span className="block mt-1 text-royal-primary">
+                  Your Success.
+                </span>
               </h1>
             </StaggerItem>
 
-            {/* Concise Subtitle */}
+            {/* Concise Subtitle (kept safely over left white feather zone) */}
             <StaggerItem y={16}>
-              <p className="text-[15px] md:text-[16px] text-ink-secondary max-w-xl leading-[1.7] tracking-normal font-normal">
+              <p className="text-[15px] md:text-[16px] text-ink-secondary max-w-[500px] leading-[1.7] tracking-normal font-normal">
                 More than a coaching centre — Vel Academy unites{' '}
                 <strong className="font-semibold text-ink-primary">
                   25+ years of teaching legacy
