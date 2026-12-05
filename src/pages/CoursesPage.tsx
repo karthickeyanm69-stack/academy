@@ -1,6 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
+import { Breadcrumbs } from '../components/Breadcrumbs';
 import { ImpactStatsBanner } from '../components/ImpactStatsBanner';
+import { Reveal } from '../components/MotionPrimitives';
+import { RelatedLearningLinks } from '../components/RelatedLearningLinks';
+import { resolveSeoInfo } from '../data/seoMetadata';
 import {
   COACHING_PROGRAMMES,
   JEE_PROGRAMME,
@@ -25,13 +29,18 @@ export const CoursesPage: React.FC<CoursesPageProps> = ({
   onOpenModal,
 }) => {
   const [selectedTrack, setSelectedTrack] = useState<'jee' | 'neet'>(
-    currentRoute === '/courses/neet' || activeCohort === 'neet' ? 'neet' : 'jee',
+    currentRoute === '/courses/neet-coaching' ||
+      currentRoute === '/courses/neet' ||
+      activeCohort === 'neet'
+      ? 'neet'
+      : 'jee',
   );
 
   useEffect(() => {
-    if (currentRoute === '/courses/neet') {
+    if (currentRoute === '/courses/neet-coaching' || currentRoute === '/courses/neet') {
       setSelectedTrack('neet');
     } else if (
+      currentRoute === '/courses/jee-coaching' ||
       currentRoute === '/courses/jee' ||
       currentRoute === '/courses/jee-main' ||
       currentRoute === '/courses/jee-adv'
@@ -41,12 +50,15 @@ export const CoursesPage: React.FC<CoursesPageProps> = ({
   }, [currentRoute]);
 
   const programme = selectedTrack === 'jee' ? JEE_PROGRAMME : NEET_PROGRAMME;
+  const seoInfo = resolveSeoInfo(
+    selectedTrack === 'jee' ? '/courses/jee-coaching' : '/courses/neet-coaching',
+  );
 
   return (
     <div className="bg-surface-white">
-      {/* Page Hero Header */}
       <section className="hero-wash border-b border-border-hairline py-12 md:py-16">
         <div className="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-8">
+          <Breadcrumbs items={seoInfo.breadcrumbs} onNavigate={onNavigate} />
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="max-w-[760px]">
               <span className="inline-flex items-center gap-2 bg-amber-badge text-[#78350F] type-label-upper px-3 py-1 rounded-full border border-[#FCD34D]/60 mb-3">
@@ -58,14 +70,13 @@ export const CoursesPage: React.FC<CoursesPageProps> = ({
               </p>
             </div>
 
-            {/* Track Switcher */}
             <div className="inline-flex p-1.5 rounded-full bg-white border border-[#DBEAFE] shadow-sm self-start lg:self-auto">
               <button
                 type="button"
                 onClick={() => {
                   setSelectedTrack('jee');
                   onSelectCohort('jee-main');
-                  onNavigate('/courses/jee');
+                  onNavigate('/courses/jee-coaching');
                 }}
                 className={`px-4 py-2 rounded-full text-[13.5px] font-semibold transition-all cursor-pointer ${
                   selectedTrack === 'jee'
@@ -80,7 +91,7 @@ export const CoursesPage: React.FC<CoursesPageProps> = ({
                 onClick={() => {
                   setSelectedTrack('neet');
                   onSelectCohort('neet');
-                  onNavigate('/courses/neet');
+                  onNavigate('/courses/neet-coaching');
                 }}
                 className={`px-4 py-2 rounded-full text-[13.5px] font-semibold transition-all cursor-pointer ${
                   selectedTrack === 'neet'
@@ -95,19 +106,17 @@ export const CoursesPage: React.FC<CoursesPageProps> = ({
         </div>
       </section>
 
-      {/* Animated Frosted Boxes */}
       <ImpactStatsBanner />
 
-      {/* Subjects & Syllabus Focus */}
-      <section className="py-12 md:py-16 bg-surface-white border-b border-border-hairline">
+      <section className="py-12 md:py-16 bg-surface-white border-b border-border-hairline overflow-x-clip">
         <div className="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-            <div className="lg:col-span-5 space-y-4">
+            <Reveal x={-40} y={10} className="lg:col-span-5 space-y-4">
               <span className="type-label-upper text-royal-vivid">Programme Overview</span>
               <h2 className="type-h2 text-ink-primary">
                 {selectedTrack === 'jee'
-                  ? 'JEE Main & Advanced Preparation'
-                  : 'Focused NEET UG Medical Preparation'}
+                  ? 'JEE Main & Advanced Coaching in Chennai'
+                  : 'NEET UG Medical Coaching in Chennai'}
               </h2>
               <div className="space-y-3 text-[15px] text-ink-secondary leading-[1.7]">
                 {programme.intro.map((para) => (
@@ -124,27 +133,24 @@ export const CoursesPage: React.FC<CoursesPageProps> = ({
                   {programme.audience}
                 </p>
               </div>
-            </div>
+            </Reveal>
 
-            {/* Subjects Grid */}
-            <div className="lg:col-span-7 space-y-6">
+            <Reveal x={40} y={10} delay={0.08} className="lg:col-span-7 space-y-6">
               <div>
-                <h3 className="type-h3 text-ink-primary mb-4">Subjects Covered</h3>
+                <h2 className="type-h3 text-ink-primary mb-4">Subjects Covered</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {programme.subjects.map((sub, idx) => (
                     <motion.div
                       key={sub.subject}
-                      initial={{ opacity: 0, y: 12 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, amount: 0.2 }}
-                      transition={{ duration: 0.3, delay: idx * 0.05 }}
+                      initial={{ opacity: 0, y: 22, scale: 0.965 }}
+                      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                      viewport={{ once: false, amount: 'some', margin: '-32px 0px -32px 0px' }}
+                      transition={{ duration: 0.42, delay: idx * 0.05 }}
                       whileHover={{ y: -4 }}
                       className="rounded-2xl hero-wash border border-[#DBEAFE] p-5 transition-all"
                     >
                       <div className="flex items-center justify-between mb-2">
-                        <span className="text-[16px] font-bold text-ink-primary">
-                          {sub.subject}
-                        </span>
+                        <h3 className="text-[16px] font-bold text-ink-primary">{sub.subject}</h3>
                         <span className="type-label-upper text-royal-vivid bg-white px-2.5 py-1 rounded-full border border-[#DBEAFE]">
                           Core Focus
                         </span>
@@ -157,9 +163,8 @@ export const CoursesPage: React.FC<CoursesPageProps> = ({
                 </div>
               </div>
 
-              {/* Key Programme Highlights */}
               <div>
-                <h3 className="type-h3 text-ink-primary mb-4">Key Programme Highlights</h3>
+                <h2 className="type-h3 text-ink-primary mb-4">Key Programme Highlights</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {programme.highlights.map((item) => (
                     <motion.div
@@ -177,19 +182,26 @@ export const CoursesPage: React.FC<CoursesPageProps> = ({
                   ))}
                 </div>
               </div>
-            </div>
+            </Reveal>
           </div>
         </div>
       </section>
 
-      {/* Programme Closing CTA + Switcher to Crash Courses & Tuitions */}
+      <RelatedLearningLinks
+        categories={[
+          selectedTrack === 'jee' ? 'JEE Preparation' : 'NEET Preparation',
+          'Study Strategy',
+        ]}
+        onNavigate={onNavigate}
+      />
+
       <section className="py-12 md:py-16 hero-wash border-b border-border-hairline">
         <div className="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-8">
           <div className="rounded-3xl bg-white border border-[#DBEAFE] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-10 shadow-sm">
             <div className="max-w-[680px]">
-              <h3 className="type-h2 text-ink-primary mb-2 capitalize">
+              <h2 className="type-h2 text-ink-primary mb-2 capitalize">
                 {programme.closingHeading}
-              </h3>
+              </h2>
               <p className="text-[15px] text-ink-secondary leading-[1.65]">
                 {programme.closingBody}
               </p>
@@ -214,12 +226,15 @@ export const CoursesPage: React.FC<CoursesPageProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {COACHING_PROGRAMMES.map((item) => (
-              <motion.button
+              <motion.a
                 key={item.id}
-                type="button"
+                href={item.route}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(item.route);
+                }}
                 whileHover={{ y: -4 }}
-                onClick={() => onNavigate(item.route)}
-                className="text-left rounded-2xl bg-white border border-[#DBEAFE] p-5 hover:border-royal-vivid transition-all cursor-pointer"
+                className="text-left rounded-2xl bg-white border border-[#DBEAFE] p-5 hover:border-royal-vivid transition-all cursor-pointer block"
               >
                 <span className="type-label-upper text-royal-vivid">{item.badge}</span>
                 <div className="text-[15px] font-bold text-ink-primary mt-1">{item.title}</div>
@@ -227,7 +242,7 @@ export const CoursesPage: React.FC<CoursesPageProps> = ({
                   <span>{item.ctaLabel}</span>
                   <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
                 </div>
-              </motion.button>
+              </motion.a>
             ))}
           </div>
         </div>

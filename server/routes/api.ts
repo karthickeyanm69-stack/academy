@@ -1,6 +1,8 @@
 import express from 'express';
+import { BLOG_ARTICLES } from '../../src/data/blogData';
 import { CASE_STUDIES, MODULE_DETAILS, PRICING_COMPARISON, PRICING_FAQS } from '../../src/data/pagesData';
 import { CORE_MODULES, SAMPLE_OMR_CSV } from '../../src/data/takshilaData';
+import type { PageRoute } from '../../src/router';
 import type { CohortId, LeadKind, LeadStatus } from '../../src/types/takshila';
 import {
   checkSupabaseHealth,
@@ -114,25 +116,7 @@ export function createApiRouter(): express.Router {
       id: string;
       label: string;
       category: string;
-      route:
-      | '/'
-      | '/about'
-      | '/courses'
-      | '/courses/jee'
-      | '/courses/neet'
-      | '/courses/jee-main'
-      | '/courses/jee-adv'
-      | '/crash-courses'
-      | '/tuitions'
-      | '/faculty'
-      | '/results'
-      | '/testimonials'
-      | '/admissions'
-      | '/modules'
-      | '/resources'
-      | '/kpi-studio'
-      | '/pricing'
-      | '/contact';
+      route: PageRoute;
       cohortId?: CohortId;
       moduleId?: string;
       linkedKpiIndex?: number;
@@ -143,7 +127,7 @@ export function createApiRouter(): express.Router {
         id: 'vel-jee',
         label: 'JEE Main & Advanced Coaching — Vel Academy',
         category: 'Courses',
-        route: '/courses/jee',
+        route: '/courses/jee-coaching',
       });
     }
 
@@ -152,41 +136,38 @@ export function createApiRouter(): express.Router {
         id: 'vel-neet',
         label: 'NEET UG Coaching — Vel Academy',
         category: 'Courses',
-        route: '/courses/neet',
+        route: '/courses/neet-coaching',
       });
     }
 
-    if ('crash'.includes(q) || 'intensive'.includes(q) || 'revision'.includes(q)) {
+    if ('crash'.includes(q) || 'intensive'.includes(q) || 'revision'.includes(q) || '2027'.includes(q)) {
       results.push({
-        id: 'vel-crash',
-        label: 'JEE & NEET Intensive Crash Courses',
+        id: 'vel-jee-crash',
+        label: 'JEE Crash Course 2027 — Vel Academy',
         category: 'Courses',
-        route: '/crash-courses',
+        route: '/courses/jee-crash-course',
+      });
+      results.push({
+        id: 'vel-neet-crash',
+        label: 'NEET Crash Course 2027 — Vel Academy',
+        category: 'Courses',
+        route: '/courses/neet-crash-course',
       });
     }
 
     if ('tuition'.includes(q) || 'school'.includes(q) || 'board'.includes(q) || 'foundation'.includes(q)) {
       results.push({
         id: 'vel-tuition',
-        label: 'Academic Tuition Programmes',
+        label: 'Academic Tuition & Board Exam Coaching — Vel Academy',
         category: 'Courses',
-        route: '/tuitions',
+        route: '/courses/academic-tuitions',
       });
     }
 
-    if ('faculty'.includes(q) || 'teacher'.includes(q) || 'physics'.includes(q) || 'chemistry'.includes(q)) {
-      results.push({
-        id: 'vel-faculty',
-        label: 'Our Faculty & Teaching Philosophy',
-        category: 'Faculty',
-        route: '/faculty',
-      });
-    }
-
-    if ('admission'.includes(q) || 'enquire'.includes(q) || 'apply'.includes(q) || 'fee'.includes(q)) {
+    if ('admission'.includes(q) || 'enquire'.includes(q) || 'apply'.includes(q) || 'fee'.includes(q) || 'contact'.includes(q) || 'counsellor'.includes(q) || 'call'.includes(q)) {
       results.push({
         id: 'vel-admissions',
-        label: 'Admissions & Enquiry Form',
+        label: 'Admissions & Contact Vel Academy',
         category: 'Admissions',
         route: '/admissions',
       });
@@ -195,10 +176,25 @@ export function createApiRouter(): express.Router {
     if ('testimonial'.includes(q) || 'parent'.includes(q) || 'review'.includes(q)) {
       results.push({
         id: 'vel-testimonials',
-        label: 'Student & Parent Testimonials',
+        label: 'Student & Parent Testimonials — Vel Academy',
         category: 'Testimonials',
         route: '/testimonials',
       });
+    }
+
+    for (const article of BLOG_ARTICLES) {
+      if (
+        article.title.toLowerCase().includes(q) ||
+        article.targetKeyword.toLowerCase().includes(q) ||
+        article.category.toLowerCase().includes(q)
+      ) {
+        results.push({
+          id: `blog-${article.slug}`,
+          label: article.title,
+          category: 'Learning Hub',
+          route: `/blog/${article.slug}`,
+        });
+      }
     }
 
     for (const id of VALID_COHORTS) {
@@ -261,21 +257,12 @@ export function createApiRouter(): express.Router {
       }
     }
 
-    if ('results'.includes(q) || 'achievement'.includes(q) || 'vel academy'.includes(q)) {
-      results.push({
-        id: 'nav-results',
-        label: 'Student Results & Achievements — Vel Academy',
-        category: 'Results',
-        route: '/results',
-      });
-    }
-
     if ('about'.includes(q) || 'legacy'.includes(q) || 'mission'.includes(q) || 'vision'.includes(q)) {
       results.push({
         id: 'nav-about',
-        label: 'About Vel Academy — 25+ Years Legacy',
+        label: 'About Vel Academy – 25+ Years of Teaching Excellence',
         category: 'About',
-        route: '/about',
+        route: '/about-us',
       });
     }
 
@@ -288,13 +275,31 @@ export function createApiRouter(): express.Router {
       });
     }
 
+    if ('faq'.includes(q) || 'question'.includes(q) || 'eligibility'.includes(q)) {
+      results.push({
+        id: 'nav-faq',
+        label: 'Frequently Asked Questions — Vel Academy',
+        category: 'FAQ',
+        route: '/faq',
+      });
+    }
+
+    if ('blog'.includes(q) || 'learning hub'.includes(q) || 'guide'.includes(q)) {
+      results.push({
+        id: 'nav-blog',
+        label: 'Vel Academy Learning Hub — Study Guides',
+        category: 'Blog',
+        route: '/blog',
+      });
+    }
+
       if (
         user &&
-        ('resource'.includes(q) || 'blog'.includes(q) || 'article'.includes(q) || 'guide'.includes(q))
+        ('resource'.includes(q) || 'member'.includes(q) || 'template'.includes(q) || 'csv'.includes(q))
       ) {
         results.push({
           id: 'nav-resources',
-          label: 'Blogs & Study Resources — Vel Academy',
+          label: 'Member Study Resources — Vel Academy',
           category: 'Resources',
           route: '/resources',
         });
@@ -303,9 +308,9 @@ export function createApiRouter(): express.Router {
       if ('contact'.includes(q) || 'counsellor'.includes(q) || 'support'.includes(q) || 'call'.includes(q)) {
         results.push({
           id: 'nav-contact',
-          label: 'Contact Vel Academy Admissions',
-          category: 'Contact',
-          route: '/contact',
+          label: 'Admissions & Contact Vel Academy',
+          category: 'Admissions',
+          route: '/admissions',
         });
       }
 
@@ -652,6 +657,25 @@ export function createApiRouter(): express.Router {
     } catch (err) {
       res.status(500).json({ error: (err as Error).message });
     }
+  });
+
+  router.post('/events', (req, res) => {
+    const event = String(req.body?.event ?? '').trim();
+    const source = String(req.body?.source ?? '').trim();
+    const programme = String(req.body?.programme ?? '').trim();
+    const leadId = req.body?.leadId ? String(req.body.leadId) : undefined;
+    if (!event) {
+      res.status(400).json({ error: 'Event name is required.' });
+      return;
+    }
+    res.status(202).json({
+      recorded: true,
+      event,
+      source,
+      programme,
+      leadId,
+      timestamp: new Date().toISOString(),
+    });
   });
 
   // Protected Director & HOD Console Endpoints

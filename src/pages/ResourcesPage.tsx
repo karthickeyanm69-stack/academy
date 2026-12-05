@@ -116,10 +116,10 @@ export const ResourcesPage: React.FC<ResourcesPageProps> = ({ onNavigate, onOpen
             {BLOG_ARTICLES.map((article, idx) => (
               <motion.article
                 key={article.title}
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.3, delay: idx * 0.05 }}
+                initial={{ opacity: 0, y: 22, scale: 0.965 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: false, amount: 'some', margin: '-32px 0px -32px 0px' }}
+                transition={{ duration: 0.42, delay: idx * 0.05 }}
                 whileHover={{ y: -5 }}
                 className="rounded-2xl hero-wash border border-[#DBEAFE] p-6 flex flex-col justify-between gap-4"
               >

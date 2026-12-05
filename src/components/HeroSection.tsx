@@ -1,10 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import academyHeroImg from '../assets/images/academy-hero.jpg';
+import academyHeroWebp from '../assets/images/academy-hero.webp';
 import aaravImg from '../assets/images/student-aarav.jpg';
+import aaravWebp from '../assets/images/student-aarav.webp';
 import ananyaImg from '../assets/images/student-ananya.jpg';
+import ananyaWebp from '../assets/images/student-ananya.webp';
 import kabirImg from '../assets/images/student-kabir.jpg';
+import kabirWebp from '../assets/images/student-kabir.webp';
 import meghnaImg from '../assets/images/student-meghna.jpg';
+import meghnaWebp from '../assets/images/student-meghna.webp';
 import { SMOOTH_EASE, StaggerGrid, StaggerItem } from './MotionPrimitives';
 
 interface HeroSectionProps {
@@ -19,15 +24,17 @@ interface HeroSlide {
   title: string;
   meta: string;
   photo: string;
+  webp: string;
+  alt: string;
   mobileFrameClass: string;
   isGroupScene?: boolean;
 }
 
 const TOP_STUDENTS = [
-  { id: 'aarav', name: 'Engineering Aspirant', rank: 'JEE Coaching', photo: aaravImg },
-  { id: 'ananya', name: 'Medical Aspirant', rank: 'NEET UG', photo: ananyaImg },
-  { id: 'kabir', name: 'Science Scholar', rank: 'Crash Course', photo: kabirImg },
-  { id: 'meghna', name: 'Board & Entrance Prep', rank: 'Academic Tuition', photo: meghnaImg },
+  { id: 'aarav', name: 'JEE Coaching Student', rank: 'JEE Coaching', photo: aaravImg, webp: aaravWebp },
+  { id: 'ananya', name: 'NEET Coaching Student', rank: 'NEET UG', photo: ananyaImg, webp: ananyaWebp },
+  { id: 'kabir', name: 'Crash Course Student', rank: 'Crash Course', photo: kabirImg, webp: kabirWebp },
+  { id: 'meghna', name: 'Academic Tuition Student', rank: 'Academic Tuition', photo: meghnaImg, webp: meghnaWebp },
 ];
 
 const HERO_SLIDES: HeroSlide[] = [
@@ -37,6 +44,8 @@ const HERO_SLIDES: HeroSlide[] = [
     title: 'Classroom & Study Excellence',
     meta: 'JEE · NEET · Crash Courses · Tuitions',
     photo: academyHeroImg,
+    webp: academyHeroWebp,
+    alt: 'Students studying together in a Vel Academy classroom for JEE, NEET and board exams',
     mobileFrameClass: 'object-[55%_center] scale-[1.38] -translate-y-[16%]',
     isGroupScene: true,
   },
@@ -46,6 +55,8 @@ const HERO_SLIDES: HeroSlide[] = [
     title: 'JEE Main & Advanced',
     meta: 'Physics · Chemistry · Mathematics',
     photo: aaravImg,
+    webp: aaravWebp,
+    alt: 'Engineering aspirant preparing for JEE Main and Advanced at Vel Academy',
     mobileFrameClass: 'object-[50%_18%] scale-[1.24] -translate-y-[10.5%]',
   },
   {
@@ -54,6 +65,8 @@ const HERO_SLIDES: HeroSlide[] = [
     title: 'Medical Entrance Prep',
     meta: 'Physics · Chemistry · Botany & Zoology',
     photo: ananyaImg,
+    webp: ananyaWebp,
+    alt: 'Medical aspirant preparing for NEET UG at Vel Academy',
     mobileFrameClass: 'object-[50%_18%] scale-[1.30] -translate-y-[14%]',
   },
   {
@@ -62,6 +75,8 @@ const HERO_SLIDES: HeroSlide[] = [
     title: 'JEE & NEET Crash Courses',
     meta: '5-Phase Revision & Mock Tests',
     photo: kabirImg,
+    webp: kabirWebp,
+    alt: 'Student solving entrance mock questions during Vel Academy crash course revision',
     mobileFrameClass: 'object-[50%_18%] scale-[1.20] -translate-y-[7%]',
   },
   {
@@ -70,6 +85,8 @@ const HERO_SLIDES: HeroSlide[] = [
     title: 'Academic Tuitions',
     meta: 'School · Higher Secondary · Boards',
     photo: meghnaImg,
+    webp: meghnaWebp,
+    alt: 'Student strengthening academic tuition fundamentals at Vel Academy',
     mobileFrameClass: 'object-[50%_18%] scale-[1.25] -translate-y-[11%]',
   },
 ];
@@ -100,7 +117,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         onMouseLeave={() => setIsPaused(false)}
         className="md:hidden relative bg-surface-white overflow-hidden"
       >
-        <div className="relative min-h-[max(63svh,545px)] sm:min-h-[580px] px-4 pt-56 pb-5 flex flex-col justify-end">
+        <div className="relative min-h-[max(60svh,520px)] sm:min-h-[560px] px-4 pt-60 pb-5 flex flex-col justify-end">
           {/* Edge-to-Edge Popping Visual Across Full Top Showcase */}
           <div
             onClick={() => (onViewResults ? onViewResults() : onExploreCourses())}
@@ -115,11 +132,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 transition={{ duration: 0.45, ease: SMOOTH_EASE }}
                 className="absolute inset-0"
               >
-                <img
-                  src={currentSlide.photo}
-                  alt={`${currentSlide.title} — ${currentSlide.eyebrow}`}
-                  className={`w-full h-full object-cover origin-center ${currentSlide.mobileFrameClass}`}
-                />
+                <picture className="block w-full h-full">
+                  <source srcSet={currentSlide.webp} type="image/webp" />
+                  <img
+                    src={currentSlide.photo}
+                    alt={currentSlide.alt}
+                    decoding="async"
+                    fetchPriority={activeIndex === 0 ? 'high' : 'auto'}
+                    className={`w-full h-full object-cover origin-center ${currentSlide.mobileFrameClass}`}
+                  />
+                </picture>
               </motion.div>
             </AnimatePresence>
 
@@ -130,7 +152,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             />
             <div
               aria-hidden="true"
-              className="absolute inset-x-0 bottom-0 h-[310px] sm:h-[320px] bg-gradient-to-t from-surface-white via-surface-white/97 via-60% to-transparent pointer-events-none z-10"
+              className="absolute inset-x-0 bottom-0 h-[270px] sm:h-[280px] bg-gradient-to-t from-surface-white via-surface-white/97 via-60% to-transparent pointer-events-none z-10"
             />
           </div>
 
@@ -153,11 +175,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                           : 'ring-surface-white'
                       }`}
                     >
-                      <img
-                        src={item.photo}
-                        alt={item.name}
-                        className="w-full h-full object-cover object-[50%_18%]"
-                      />
+                      <picture className="block w-full h-full">
+                        <source srcSet={item.webp} type="image/webp" />
+                        <img
+                          src={item.photo}
+                          alt={item.name}
+                          loading="lazy"
+                          decoding="async"
+                          className="w-full h-full object-cover object-[50%_18%]"
+                        />
+                      </picture>
                     </button>
                   );
                 })}
@@ -183,10 +210,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               Our Guidance.{' '}
               <span className="text-royal-primary">Your Success.</span>
             </h1>
-
-            <p className="text-[15px] font-normal leading-[1.55] tracking-normal text-ink-secondary max-w-[335px]">
-              Specialised coaching for JEE, NEET, crash courses and academic tuitions backed by 25+ years of excellence.
-            </p>
 
             {/* Comfortable Dual CTA Row Without Crowding Dots */}
             <div className="w-full pt-1.5 grid grid-cols-2 gap-2.5 pointer-events-auto">
@@ -237,13 +260,18 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               transition={{ duration: 0.45, ease: SMOOTH_EASE }}
               className="absolute inset-0"
             >
-              <img
-                src={currentSlide.photo}
-                alt={`${currentSlide.title} — ${currentSlide.eyebrow}`}
-                className={`w-full h-full object-cover ${
-                  currentSlide.isGroupScene ? 'object-center' : 'object-[50%_18%]'
-                }`}
-              />
+              <picture className="block w-full h-full">
+                <source srcSet={currentSlide.webp} type="image/webp" />
+                <img
+                  src={currentSlide.photo}
+                  alt={currentSlide.alt}
+                  decoding="async"
+                  fetchPriority={activeIndex === 0 ? 'high' : 'auto'}
+                  className={`w-full h-full object-cover ${
+                    currentSlide.isGroupScene ? 'object-center' : 'object-[50%_18%]'
+                  }`}
+                />
+              </picture>
             </motion.div>
           </AnimatePresence>
 
@@ -313,11 +341,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                             : 'ring-surface-white hover:scale-105'
                         }`}
                       >
+                      <picture className="block w-full h-full">
+                        <source srcSet={item.webp} type="image/webp" />
                         <img
                           src={item.photo}
                           alt={item.name}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover object-[50%_18%]"
                         />
+                      </picture>
                       </button>
                     );
                   })}
@@ -340,6 +373,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
             {/* Editorial Display Headline */}
             <StaggerItem y={18}>
+              <p className="type-label-upper text-royal-vivid mb-1.5">
+                Empowering Minds. Shaping Futures.
+              </p>
               <h1 className="type-hero text-ink-primary text-balance">
                 Your Ambition. Our Guidance.{' '}
                 <span className="text-royal-primary">Your Success.</span>
@@ -349,9 +385,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             {/* Concise Subtitle */}
             <StaggerItem y={16}>
               <p className="text-[15px] md:text-[16px] text-ink-secondary max-w-xl leading-[1.7] tracking-normal font-normal">
-                Build a stronger academic foundation and prepare confidently for your future with
-                Vel Academy — specialised coaching for JEE, NEET, intensive crash courses and
-                academic tuitions.
+                More than a coaching centre — Vel Academy unites{' '}
+                <strong className="font-semibold text-ink-primary">
+                  25+ years of teaching legacy
+                </strong>{' '}
+                with focused JEE, NEET, intensive crash courses and academic tuition programmes.
               </p>
             </StaggerItem>
 

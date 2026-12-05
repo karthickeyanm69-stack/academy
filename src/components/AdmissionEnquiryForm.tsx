@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { trackAdmissionConversion } from '../lib/analytics';
 import { api } from '../lib/api';
 
 const PROGRAMME_OPTIONS = [
@@ -61,6 +62,11 @@ export const AdmissionEnquiryForm: React.FC<AdmissionEnquiryFormProps> = ({
           .join(' | '),
       });
       setSubmittedRef(res.lead.id);
+      trackAdmissionConversion({
+        source: sourceLabel,
+        programme,
+        leadId: res.lead.id,
+      });
       setStudentName('');
       setParentName('');
       setMobile('');

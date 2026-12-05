@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useTakshila } from '../context/TakshilaContext';
+import { trackAdmissionConversion } from '../lib/analytics';
 import { api } from '../lib/api';
 import { SMOOTH_EASE } from './MotionPrimitives';
 
@@ -74,6 +75,11 @@ export const DemoModal: React.FC<DemoModalProps> = ({
           notes: `Quick modal enquiry for ${programme}.`,
         });
         setLeadRefId(res.lead.id);
+        trackAdmissionConversion({
+          source,
+          programme,
+          leadId: res.lead.id,
+        });
         setSubmitted(true);
       } else if (authTab === 'signin') {
         await login(email.trim(), password);

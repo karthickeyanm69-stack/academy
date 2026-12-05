@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useTakshila } from '../context/TakshilaContext';
+import { BLOG_ARTICLES } from '../data/blogData';
 import { api, SearchResultItem } from '../lib/api';
 import { PageRoute } from '../router';
 import type { CohortId } from '../types/takshila';
@@ -34,68 +35,59 @@ const COURSES_ITEMS: DropdownOption[] = [
   {
     route: '/courses',
     label: 'Explore All Programmes',
-    description: 'Overview of JEE, NEET, crash courses & academic tuitions',
+    description: 'Overview of JEE, NEET, 2027 crash courses & academic tuitions',
     icon: 'grid_view',
   },
   {
-    route: '/courses/jee',
-    label: 'JEE Coaching',
-    description: 'JEE Main & Advanced preparation in Physics, Chemistry & Maths',
+    route: '/courses/jee-coaching',
+    label: 'JEE Main & Advanced Coaching',
+    description: 'Engineering entrance preparation in Physics, Chemistry & Maths',
     icon: 'calculate',
     cohortId: 'jee-main',
   },
   {
-    route: '/courses/neet',
-    label: 'NEET Coaching',
+    route: '/courses/neet-coaching',
+    label: 'NEET UG Coaching',
     description: 'Medical entrance coaching in Physics, Chemistry & Biology',
     icon: 'biotech',
     cohortId: 'neet',
   },
   {
-    route: '/crash-courses',
-    label: 'Crash Courses',
-    description: 'Intensive revision, PYQ practice & mock exams for JEE & NEET',
+    route: '/courses/jee-crash-course',
+    label: 'JEE Crash Course 2027',
+    description: 'Intensive PCM revision, past papers & mock examinations',
     icon: 'bolt',
   },
   {
-    route: '/tuitions',
+    route: '/courses/neet-crash-course',
+    label: 'NEET Crash Course 2027',
+    description: 'Intensive NCERT Biology, Chemistry & Physics sprint',
+    icon: 'flash_on',
+  },
+  {
+    route: '/courses/academic-tuitions',
     label: 'Academic Tuitions',
     description: 'School, higher secondary & board exam fundamentals',
     icon: 'menu_book',
   },
 ];
 
-const RESULTS_ITEMS: DropdownOption[] = [
-  {
-    route: '/results',
-    label: 'Results & Achievements',
-    description: 'JEE, NEET, Board examination results & college admissions',
-    icon: 'emoji_events',
-  },
-  {
-    route: '/testimonials',
-    label: 'Testimonials',
-    description: 'Student and parent learning experiences at Vel Academy',
-    icon: 'format_quote',
-  },
-];
-
 const RESOURCES_ITEMS: DropdownOption[] = [
   {
     route: '/resources',
-    label: 'Blogs & Resources',
-    description: 'Educational guides, exam strategies & academic FAQs',
-    icon: 'article',
+    label: 'Member Study Resources',
+    description: 'Member guides, study templates & portal tools',
+    icon: 'folder_shared',
   },
   {
     route: '/kpi-studio',
-    label: 'Live KPI Studio',
-    description: 'Interactive student forecasts, heatmaps & OMR scorer',
+    label: 'Performance Studio',
+    description: 'Interactive student forecasts & score breakdowns',
     icon: 'analytics',
   },
   {
     route: '/console',
-    label: 'Director & HOD Console',
+    label: 'Director & Portal Console',
     description: 'Manage batches, OMR archives & admission enquiries',
     icon: 'admin_panel_settings',
   },
@@ -114,23 +106,18 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [searchFocused, setSearchFocused] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [openDropdown, setOpenDropdown] = useState<'courses' | 'results' | 'resources' | null>(null);
-  const [mobileExpanded, setMobileExpanded] = useState<'courses' | 'results' | 'resources' | null>(null);
+  const [openDropdown, setOpenDropdown] = useState<'courses' | 'resources' | null>(null);
+  const [mobileExpanded, setMobileExpanded] = useState<'courses' | 'resources' | null>(null);
   const [remoteResults, setRemoteResults] = useState<SearchResultItem[] | null>(null);
   const navRef = useRef<HTMLDivElement>(null);
 
-  const isCoursesActive =
-    currentRoute === '/courses' ||
-    currentRoute.startsWith('/courses/') ||
-    currentRoute === '/crash-courses' ||
-    currentRoute === '/tuitions' ||
-    currentRoute === '/modules';
-
-  const isResultsActive =
-    currentRoute === '/results' ||
-    currentRoute === '/testimonials' ||
-    currentRoute === '/academies';
-
+  const isAboutActive = currentRoute === '/about-us' || currentRoute === '/about';
+  const isCoursesActive = currentRoute === '/courses' || currentRoute.startsWith('/courses/');
+  const isBlogActive = currentRoute === '/blog' || currentRoute.startsWith('/blog/');
+  const isAdmissionsActive =
+    currentRoute === '/admissions' ||
+    currentRoute === '/contact-us' ||
+    currentRoute === '/contact';
   const isResourcesActive =
     currentRoute === '/resources' ||
     currentRoute === '/kpi-studio' ||
@@ -189,7 +176,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         id: 'nav-about',
         label: 'About Vel Academy (25+ Years Legacy)',
         category: 'About',
-        action: () => onNavigate('/about'),
+        action: () => onNavigate('/about-us'),
       },
       {
         id: 'nav-jee',
@@ -197,41 +184,35 @@ export const Navbar: React.FC<NavbarProps> = ({
         category: 'Courses',
         action: () => {
           onSelectCohort('jee-main');
-          onNavigate('/courses/jee');
+          onNavigate('/courses/jee-coaching');
         },
       },
       {
         id: 'nav-neet',
-        label: 'NEET UG Medical Coaching',
+        label: 'NEET UG Coaching',
         category: 'Courses',
         action: () => {
           onSelectCohort('neet');
-          onNavigate('/courses/neet');
+          onNavigate('/courses/neet-coaching');
         },
       },
       {
-        id: 'nav-crash',
-        label: 'Intensive JEE & NEET Crash Courses',
+        id: 'nav-jee-crash',
+        label: 'JEE Crash Course 2027',
         category: 'Courses',
-        action: () => onNavigate('/crash-courses'),
+        action: () => onNavigate('/courses/jee-crash-course'),
+      },
+      {
+        id: 'nav-neet-crash',
+        label: 'NEET Crash Course 2027',
+        category: 'Courses',
+        action: () => onNavigate('/courses/neet-crash-course'),
       },
       {
         id: 'nav-tuitions',
         label: 'Academic Tuition Programmes',
         category: 'Courses',
-        action: () => onNavigate('/tuitions'),
-      },
-      {
-        id: 'nav-faculty',
-        label: 'Our Teaching Faculty & Philosophy',
-        category: 'Faculty',
-        action: () => onNavigate('/faculty'),
-      },
-      {
-        id: 'nav-results',
-        label: 'Student Results & Achievements',
-        category: 'Results',
-        action: () => onNavigate('/results'),
+        action: () => onNavigate('/courses/academic-tuitions'),
       },
       {
         id: 'nav-testimonials',
@@ -240,22 +221,34 @@ export const Navbar: React.FC<NavbarProps> = ({
         action: () => onNavigate('/testimonials'),
       },
       {
+        id: 'nav-blog',
+        label: 'Vel Academy Learning Hub (Blog)',
+        category: 'Blog',
+        action: () => onNavigate('/blog'),
+      },
+      {
+        id: 'nav-faq',
+        label: 'Frequently Asked Questions',
+        category: 'FAQ',
+        action: () => onNavigate('/faq'),
+      },
+      {
         id: 'nav-admissions',
-        label: 'Admissions & Enquiry Form',
+        label: 'Admissions & Contact Vel Academy',
         category: 'Admissions',
         action: () => onNavigate('/admissions'),
       },
-      {
-        id: 'nav-contact',
-        label: 'Contact Vel Academy',
-        category: 'Contact',
-        action: () => onNavigate('/contact'),
-      },
+      ...BLOG_ARTICLES.map((art) => ({
+        id: `blog-${art.slug}`,
+        label: art.title,
+        category: 'Learning Hub',
+        action: () => onNavigate(`/blog/${art.slug}`),
+      })),
       ...(user
         ? [
             {
               id: 'nav-resources',
-              label: 'Blogs & Study Resources',
+              label: 'Member Study Resources',
               category: 'Resources',
               action: () => onNavigate('/resources'),
             },
@@ -395,7 +388,6 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
         </div>
 
-        {/* Expandable Mobile Search Bar */}
         <AnimatePresence>
           {mobileSearchOpen && (
             <motion.div
@@ -420,8 +412,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                     onFocus={() => setSearchFocused(true)}
                     onBlur={() => setTimeout(() => setSearchFocused(false), 180)}
                     onKeyDown={handleKeyDown}
-                    aria-label="Search JEE, NEET, crash courses, or admissions"
-                    placeholder="Search JEE, NEET, crash courses..."
+                    aria-label="Search JEE, NEET, blog articles, or admissions"
+                    placeholder="Search courses, blog & admissions..."
                     className="w-full bg-transparent border-0 p-0 text-xs text-ink-primary placeholder:text-ink-secondary focus:outline-none focus:ring-0"
                   />
                   {query && (
@@ -472,7 +464,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     ))
                   ) : (
                     <div className="px-3.5 py-2.5 text-xs text-ink-secondary">
-                      No matching programme or page found.
+                      No matching programme or guide found.
                     </div>
                   )}
                 </div>
@@ -484,7 +476,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {/* Desktop Header (>= lg) */}
       <div className="hidden lg:flex max-w-[1280px] mx-auto px-6 h-16 items-center justify-between gap-4">
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-7">
           <a
             href="/"
             onClick={(e) => {
@@ -512,8 +504,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
           </a>
 
-          {/* Primary Desktop Navigation */}
-          <nav aria-label="Primary" className="hidden lg:flex items-center gap-4 xl:gap-5">
+          <nav aria-label="Primary" className="hidden lg:flex items-center gap-5">
             <a
               href="/"
               onClick={(e) => {
@@ -528,19 +519,18 @@ export const Navbar: React.FC<NavbarProps> = ({
             </a>
 
             <a
-              href="/about"
+              href="/about-us"
               onClick={(e) => {
                 if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                 e.preventDefault();
-                handleNavClick('/about');
+                handleNavClick('/about-us');
               }}
-              aria-current={currentRoute === '/about' ? 'page' : undefined}
-              className={linkClass(currentRoute === '/about')}
+              aria-current={isAboutActive ? 'page' : undefined}
+              className={linkClass(isAboutActive)}
             >
               About
             </a>
 
-            {/* Courses ▾ Dropdown */}
             <div
               className="relative"
               onMouseEnter={() => setOpenDropdown('courses')}
@@ -624,102 +614,32 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
 
             <a
-              href="/faculty"
+              href="/blog"
               onClick={(e) => {
                 if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                 e.preventDefault();
-                handleNavClick('/faculty');
+                handleNavClick('/blog');
               }}
-              aria-current={currentRoute === '/faculty' ? 'page' : undefined}
-              className={linkClass(currentRoute === '/faculty')}
+              aria-current={isBlogActive ? 'page' : undefined}
+              className={linkClass(isBlogActive)}
             >
-              Faculty
+              Blog
             </a>
 
-            {/* Results ▾ Dropdown */}
-            <div
-              className="relative"
-              onMouseEnter={() => setOpenDropdown('results')}
-              onMouseLeave={() => setOpenDropdown((prev) => (prev === 'results' ? null : prev))}
+            <a
+              href="/faq"
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                handleNavClick('/faq');
+              }}
+              aria-current={currentRoute === '/faq' ? 'page' : undefined}
+              className={linkClass(currentRoute === '/faq')}
             >
-              <button
-                type="button"
-                aria-expanded={openDropdown === 'results'}
-                aria-haspopup="menu"
-                onClick={() =>
-                  setOpenDropdown((prev) => (prev === 'results' ? null : 'results'))
-                }
-                className={linkClass(isResultsActive)}
-              >
-                <span>Results</span>
-                <span
-                  className={`material-symbols-outlined text-base transition-transform ${
-                    openDropdown === 'results' ? 'rotate-180' : ''
-                  }`}
-                  aria-hidden="true"
-                >
-                  expand_more
-                </span>
-              </button>
+              FAQs
+            </a>
 
-              <AnimatePresence>
-                {openDropdown === 'results' && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 4 }}
-                    transition={{ duration: 0.16, ease: SMOOTH_EASE }}
-                    role="menu"
-                    className="absolute left-0 top-full pt-2 w-72 z-50"
-                  >
-                    <div className="p-2 rounded-lg bg-surface-white border border-border-soft soft-card-shadow flex flex-col gap-0.5">
-                      {RESULTS_ITEMS.map((item) => {
-                        const isItemActive = currentRoute === item.route;
-                        return (
-                          <a
-                            key={item.route}
-                            href={item.route}
-                            role="menuitem"
-                            onClick={(e) => {
-                              if (
-                                e.metaKey ||
-                                e.ctrlKey ||
-                                e.shiftKey ||
-                                e.altKey ||
-                                e.button !== 0
-                              ) {
-                                return;
-                              }
-                              e.preventDefault();
-                              handleNavClick(item.route);
-                            }}
-                            className={`flex items-start gap-3 p-2.5 rounded-DEFAULT transition-colors ${
-                              isItemActive
-                                ? 'bg-royal-light text-royal-primary'
-                                : 'hover:bg-surface-subtle text-ink-primary'
-                            }`}
-                          >
-                            <span className="w-8 h-8 rounded-DEFAULT bg-royal-light/80 text-royal-vivid flex items-center justify-center shrink-0 mt-0.5">
-                              <span className="material-symbols-outlined text-base" aria-hidden="true">
-                                {item.icon}
-                              </span>
-                            </span>
-                            <div className="flex flex-col">
-                              <span className="text-xs font-bold">{item.label}</span>
-                              <span className="text-[11px] text-ink-secondary leading-snug">
-                                {item.description}
-                              </span>
-                            </div>
-                          </a>
-                        );
-                      })}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-
-            {/* Resources ▾ Dropdown (shown ONLY after sign-in) */}
+            {/* Resources Dropdown (shown ONLY after sign-in) */}
             {user && (
               <div
                 className="relative"
@@ -811,30 +731,17 @@ export const Navbar: React.FC<NavbarProps> = ({
                 e.preventDefault();
                 handleNavClick('/admissions');
               }}
-              aria-current={currentRoute === '/admissions' ? 'page' : undefined}
-              className={linkClass(currentRoute === '/admissions')}
+              aria-current={isAdmissionsActive ? 'page' : undefined}
+              className={linkClass(isAdmissionsActive)}
             >
-              Admissions
-            </a>
-
-            <a
-              href="/contact"
-              onClick={(e) => {
-                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-                e.preventDefault();
-                handleNavClick('/contact');
-              }}
-              aria-current={currentRoute === '/contact' ? 'page' : undefined}
-              className={linkClass(currentRoute === '/contact')}
-            >
-              Contact
+              Admissions &amp; Contact
             </a>
           </nav>
         </div>
 
         <div className="flex items-center gap-2.5">
           <div className="relative hidden xl:block">
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-subtle border border-border-soft w-44 focus-within:border-royal-vivid focus-within:bg-surface-white transition-colors">
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-subtle border border-border-soft w-48 focus-within:border-royal-vivid focus-within:bg-surface-white transition-colors">
               <span
                 className="material-symbols-outlined text-base text-ink-secondary"
                 aria-hidden="true"
@@ -848,8 +755,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onFocus={() => setSearchFocused(true)}
                 onBlur={() => setTimeout(() => setSearchFocused(false), 180)}
                 onKeyDown={handleKeyDown}
-                aria-label="Search Vel Academy programmes"
-                placeholder="Search programmes..."
+                aria-label="Search Vel Academy programmes and blog"
+                placeholder="Search courses, blog..."
                 className="w-full bg-transparent border-0 p-0 text-xs text-ink-primary placeholder:text-ink-secondary focus:outline-none focus:ring-0"
               />
               {query && (
@@ -867,7 +774,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
 
             {searchFocused && query.trim().length > 0 && (
-              <div className="absolute right-0 mt-2 w-72 rounded-md bg-surface-white border border-border-soft soft-card-shadow py-1.5 z-50">
+              <div className="absolute right-0 mt-2 w-80 rounded-md bg-surface-white border border-border-soft soft-card-shadow py-1.5 z-50">
                 {filteredItems.length > 0 ? (
                   filteredItems.map((item) => (
                     <button
@@ -891,7 +798,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   ))
                 ) : (
                   <div className="px-3.5 py-2.5 text-xs text-ink-secondary">
-                    No matching programme or page found.
+                    No matching programme or guide found.
                   </div>
                 )}
               </div>
@@ -899,11 +806,11 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           {user ? (
-            <div className="hidden sm:flex items-center gap-2">
+            <div className="hidden sm:flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => handleNavClick('/console')}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-DEFAULT bg-royal-light text-royal-primary text-xs font-bold hover:bg-royal-vivid hover:text-surface-white transition-colors whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-DEFAULT bg-royal-light text-royal-primary text-xs font-bold hover:bg-royal-vivid hover:text-surface-white transition-colors whitespace-nowrap cursor-pointer"
               >
                 <span className="material-symbols-outlined text-sm" aria-hidden="true">
                   admin_panel_settings
@@ -931,7 +838,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={() => onOpenModal('Vel Academy Admission Enquiry', 'demo')}
-            className="px-4 xl:px-5 py-2 rounded-full bg-royal-vivid text-surface-white text-[13.5px] font-semibold leading-[1.4] tracking-normal shadow-[0_10px_22px_-8px_rgba(29,78,216,0.45)] hover:bg-royal-primary transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="px-5 py-2 rounded-full bg-royal-vivid text-surface-white text-[13.5px] font-semibold leading-[1.4] tracking-normal shadow-[0_10px_22px_-8px_rgba(29,78,216,0.45)] hover:bg-royal-primary transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             Enquire Now
           </button>
@@ -964,7 +871,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => handleNavClick('/')}
-                className={`w-full text-left px-3 py-2 rounded-DEFAULT text-[14px] font-semibold tracking-normal cursor-pointer ${
+                className={`w-full text-left px-3 py-2 rounded-DEFAULT text-[14px] font-semibold cursor-pointer ${
                   currentRoute === '/'
                     ? 'bg-royal-light text-royal-primary'
                     : 'text-ink-secondary hover:bg-surface-subtle'
@@ -975,9 +882,9 @@ export const Navbar: React.FC<NavbarProps> = ({
 
               <button
                 type="button"
-                onClick={() => handleNavClick('/about')}
-                className={`w-full text-left px-3 py-2 rounded-DEFAULT text-[14px] font-semibold tracking-normal cursor-pointer ${
-                  currentRoute === '/about'
+                onClick={() => handleNavClick('/about-us')}
+                className={`w-full text-left px-3 py-2 rounded-DEFAULT text-[14px] font-semibold cursor-pointer ${
+                  isAboutActive
                     ? 'bg-royal-light text-royal-primary'
                     : 'text-ink-secondary hover:bg-surface-subtle'
                 }`}
@@ -985,14 +892,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                 About Us
               </button>
 
-              {/* Mobile Courses Accordion */}
               <div>
                 <button
                   type="button"
                   onClick={() =>
                     setMobileExpanded((prev) => (prev === 'courses' ? null : 'courses'))
                   }
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-DEFAULT text-[14px] font-semibold tracking-normal cursor-pointer ${
+                  className={`w-full flex items-center justify-between px-3 py-2 rounded-DEFAULT text-[14px] font-semibold cursor-pointer ${
                     isCoursesActive
                       ? 'bg-royal-light text-royal-primary'
                       : 'text-ink-secondary hover:bg-surface-subtle'
@@ -1021,51 +927,28 @@ export const Navbar: React.FC<NavbarProps> = ({
 
               <button
                 type="button"
-                onClick={() => handleNavClick('/faculty')}
-                className={`w-full text-left px-3 py-2 rounded-DEFAULT text-[14px] font-semibold tracking-normal cursor-pointer ${
-                  currentRoute === '/faculty'
+                onClick={() => handleNavClick('/blog')}
+                className={`w-full text-left px-3 py-2 rounded-DEFAULT text-[14px] font-semibold cursor-pointer ${
+                  isBlogActive
                     ? 'bg-royal-light text-royal-primary'
                     : 'text-ink-secondary hover:bg-surface-subtle'
                 }`}
               >
-                Our Faculty
+                Learning Hub (Blog)
               </button>
 
-              {/* Mobile Results Accordion */}
-              <div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setMobileExpanded((prev) => (prev === 'results' ? null : 'results'))
-                  }
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-DEFAULT text-[14px] font-semibold tracking-normal cursor-pointer ${
-                    isResultsActive
-                      ? 'bg-royal-light text-royal-primary'
-                      : 'text-ink-secondary hover:bg-surface-subtle'
-                  }`}
-                >
-                  <span>Results &amp; Testimonials</span>
-                  <span className="material-symbols-outlined text-base" aria-hidden="true">
-                    {mobileExpanded === 'results' ? 'expand_less' : 'expand_more'}
-                  </span>
-                </button>
-                {mobileExpanded === 'results' && (
-                  <div className="pl-4 py-1 flex flex-col gap-1">
-                    {RESULTS_ITEMS.map((item) => (
-                      <button
-                        key={item.route}
-                        type="button"
-                        onClick={() => handleNavClick(item.route)}
-                        className="w-full text-left px-3 py-1.5 rounded-DEFAULT text-[13px] font-semibold text-ink-secondary hover:text-royal-primary hover:bg-surface-subtle cursor-pointer"
-                      >
-                        {item.label}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <button
+                type="button"
+                onClick={() => handleNavClick('/faq')}
+                className={`w-full text-left px-3 py-2 rounded-DEFAULT text-[14px] font-semibold cursor-pointer ${
+                  currentRoute === '/faq'
+                    ? 'bg-royal-light text-royal-primary'
+                    : 'text-ink-secondary hover:bg-surface-subtle'
+                }`}
+              >
+                FAQs
+              </button>
 
-              {/* Mobile Resources Accordion (shown ONLY after sign-in) */}
               {user && (
                 <div>
                   <button
@@ -1073,7 +956,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     onClick={() =>
                       setMobileExpanded((prev) => (prev === 'resources' ? null : 'resources'))
                     }
-                    className={`w-full flex items-center justify-between px-3 py-2 rounded-DEFAULT text-[14px] font-semibold tracking-normal cursor-pointer ${
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-DEFAULT text-[14px] font-semibold cursor-pointer ${
                       isResourcesActive
                         ? 'bg-royal-light text-royal-primary'
                         : 'text-ink-secondary hover:bg-surface-subtle'
@@ -1104,25 +987,13 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => handleNavClick('/admissions')}
-                className={`w-full text-left px-3 py-2 rounded-DEFAULT text-[14px] font-semibold tracking-normal cursor-pointer ${
-                  currentRoute === '/admissions'
+                className={`w-full text-left px-3 py-2 rounded-DEFAULT text-[14px] font-semibold cursor-pointer ${
+                  isAdmissionsActive
                     ? 'bg-royal-light text-royal-primary'
                     : 'text-ink-secondary hover:bg-surface-subtle'
                 }`}
               >
-                Admissions
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleNavClick('/contact')}
-                className={`w-full text-left px-3 py-2 rounded-DEFAULT text-[14px] font-semibold tracking-normal cursor-pointer ${
-                  currentRoute === '/contact'
-                    ? 'bg-royal-light text-royal-primary'
-                    : 'text-ink-secondary hover:bg-surface-subtle'
-                }`}
-              >
-                Contact Us
+                Admissions &amp; Contact
               </button>
 
               {user ? (

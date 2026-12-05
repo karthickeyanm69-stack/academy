@@ -8,27 +8,36 @@ import { useCallback, useEffect, useState } from 'react';
 import { CtaBannerAndFooter } from './components/CtaBannerAndFooter';
 import { DemoModal } from './components/DemoModal';
 import { MobileBottomNav } from './components/MobileBottomNav';
-import { ScrollProgressBar, SMOOTH_EASE } from './components/MotionPrimitives';
+import { SMOOTH_EASE } from './components/MotionPrimitives';
 import { Navbar } from './components/Navbar';
+import { SeoHead } from './components/SeoHead';
 import { TakshilaProvider } from './context/TakshilaContext';
+import { findBlogArticle } from './data/blogData';
 import { AboutPage } from './pages/AboutPage';
 import { AdmissionsPage } from './pages/AdmissionsPage';
+import { BlogPage } from './pages/BlogPage';
 import { ConsolePage } from './pages/ConsolePage';
-import { ContactPage } from './pages/ContactPage';
 import { CoursesPage } from './pages/CoursesPage';
-import { FacultyPage } from './pages/FacultyPage';
 import { HomePage } from './pages/HomePage';
 import { KpiStudioPage } from './pages/KpiStudioPage';
 import { ModulesPage } from './pages/ModulesPage';
-import { ResultsPage, TestimonialsPage } from './pages/OutcomesPages';
 import { PricingPage } from './pages/PricingPage';
 import { CrashCoursesPage, TuitionsPage } from './pages/ProgrammesExtraPages';
 import { ResourcesPage } from './pages/ResourcesPage';
 import {
+  FaqPage,
+  NotFoundPage,
+  PrivacyPolicyPage,
+  RefundPolicyPage,
+  TermsPage,
+  TestimonialsPage,
+} from './pages/UtilityPages';
+import {
+  getBlogSlugFromRoute,
   getCourseTrackFromRoute,
-  getRouteTitle,
   PageRoute,
   parseRouteFromLocation,
+  toCanonicalRoute,
 } from './router';
 import type { CohortId } from './types/takshila';
 
@@ -52,13 +61,16 @@ function AppShell() {
     prefilledEmail: '',
   });
 
+  const canonicalRoute = toCanonicalRoute(currentRoute);
+  const blogSlug = getBlogSlugFromRoute(canonicalRoute);
+  const blogArticleExists = blogSlug ? Boolean(findBlogArticle(blogSlug)) : false;
+
   useEffect(() => {
-    document.title = getRouteTitle(currentRoute);
-    const routeTrack = getCourseTrackFromRoute(currentRoute);
+    const routeTrack = getCourseTrackFromRoute(canonicalRoute);
     if (routeTrack) {
       setActiveCohort(routeTrack);
     }
-  }, [currentRoute]);
+  }, [canonicalRoute]);
 
   useEffect(() => {
     if (window.location.hash.startsWith('#/')) {
@@ -77,10 +89,11 @@ function AppShell() {
   }, []);
 
   const navigate = useCallback((route: PageRoute) => {
-    if (window.location.pathname !== route || window.location.hash) {
-      window.history.pushState(null, '', route);
+    const target = toCanonicalRoute(route);
+    if (window.location.pathname !== target || window.location.hash) {
+      window.history.pushState(null, '', target);
     }
-    setCurrentRoute(route);
+    setCurrentRoute(target);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
@@ -101,13 +114,15 @@ function AppShell() {
   }, []);
 
   const isCoursesRoute =
-    currentRoute === '/courses' || currentRoute.startsWith('/courses/');
+    canonicalRoute === '/courses' ||
+    canonicalRoute === '/courses/jee-coaching' ||
+    canonicalRoute === '/courses/neet-coaching';
 
   return (
     <div className="min-h-screen flex flex-col overflow-x-clip bg-surface-white text-ink-primary font-sans">
-      <ScrollProgressBar />
+      <SeoHead currentRoute={canonicalRoute} />
       <Navbar
-        currentRoute={currentRoute}
+        currentRoute={canonicalRoute}
         onNavigate={navigate}
         onOpenModal={(source, mode = 'demo') => openModal(source, mode)}
         onSelectCohort={setActiveCohort}
@@ -118,20 +133,20 @@ function AppShell() {
       <main className="flex-1">
         <AnimatePresence mode="wait">
           <motion.div
-            key={currentRoute}
+            key={canonicalRoute}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.28, ease: SMOOTH_EASE }}
           >
-            {currentRoute === '/' && (
+            {canonicalRoute === '/' && (
               <HomePage
                 onNavigate={navigate}
                 onOpenModal={openModal}
               />
             )}
 
-            {currentRoute === '/about' && (
+            {canonicalRoute === '/about-us' && (
               <AboutPage
                 onNavigate={navigate}
                 onOpenModal={(source) => openModal(source, 'demo')}
@@ -140,7 +155,7 @@ function AppShell() {
 
             {isCoursesRoute && (
               <CoursesPage
-                currentRoute={currentRoute}
+                currentRoute={canonicalRoute}
                 activeCohort={activeCohort}
                 onSelectCohort={setActiveCohort}
                 onNavigate={navigate}
@@ -148,28 +163,24 @@ function AppShell() {
               />
             )}
 
-            {currentRoute === '/crash-courses' && (
+            {(canonicalRoute === '/courses/jee-crash-course' ||
+              canonicalRoute === '/courses/neet-crash-course') && (
               <CrashCoursesPage
+                currentRoute={canonicalRoute}
                 onNavigate={navigate}
                 onOpenModal={(source) => openModal(source, 'demo')}
               />
             )}
 
-            {currentRoute === '/tuitions' && (
+            {canonicalRoute === '/courses/academic-tuitions' && (
               <TuitionsPage
+                currentRoute={canonicalRoute}
                 onNavigate={navigate}
                 onOpenModal={(source) => openModal(source, 'demo')}
               />
             )}
 
-            {currentRoute === '/faculty' && (
-              <FacultyPage
-                onNavigate={navigate}
-                onOpenModal={(source) => openModal(source, 'demo')}
-              />
-            )}
-
-            {currentRoute === '/modules' && (
+            {canonicalRoute === '/modules' && (
               <ModulesPage
                 selectedModuleId={activeModuleId}
                 onSelectModuleId={setActiveModuleId}
@@ -179,30 +190,49 @@ function AppShell() {
               />
             )}
 
-            {(currentRoute === '/results' || currentRoute === '/academies') && (
-              <ResultsPage
-                onNavigate={navigate}
-                onOpenModal={(source) => openModal(source, 'demo')}
-              />
-            )}
-
-            {currentRoute === '/testimonials' && (
+            {canonicalRoute === '/testimonials' && (
               <TestimonialsPage
                 onNavigate={navigate}
                 onOpenModal={(source) => openModal(source, 'demo')}
               />
             )}
 
-            {currentRoute === '/admissions' && <AdmissionsPage />}
+            {canonicalRoute === '/admissions' && <AdmissionsPage onNavigate={navigate} />}
 
-            {currentRoute === '/resources' && (
+            {canonicalRoute === '/blog' && (
+              <BlogPage
+                slug={null}
+                onNavigate={navigate}
+                onOpenModal={(source) => openModal(source, 'demo')}
+              />
+            )}
+
+            {blogSlug && blogArticleExists && (
+              <BlogPage
+                slug={blogSlug}
+                onNavigate={navigate}
+                onOpenModal={(source) => openModal(source, 'demo')}
+              />
+            )}
+
+            {((blogSlug && !blogArticleExists) || canonicalRoute === '/404') && (
+              <NotFoundPage onNavigate={navigate} />
+            )}
+
+            {canonicalRoute === '/faq' && <FaqPage onNavigate={navigate} />}
+
+            {canonicalRoute === '/privacy-policy' && <PrivacyPolicyPage onNavigate={navigate} />}
+            {canonicalRoute === '/terms-and-conditions' && <TermsPage onNavigate={navigate} />}
+            {canonicalRoute === '/refund-policy' && <RefundPolicyPage onNavigate={navigate} />}
+
+            {canonicalRoute === '/resources' && (
               <ResourcesPage
                 onNavigate={navigate}
                 onOpenModal={(source, mode = 'demo') => openModal(source, mode)}
               />
             )}
 
-            {currentRoute === '/kpi-studio' && (
+            {canonicalRoute === '/kpi-studio' && (
               <KpiStudioPage
                 activeCohort={activeCohort}
                 activeKpi={activeKpi}
@@ -212,13 +242,11 @@ function AppShell() {
               />
             )}
 
-            {currentRoute === '/pricing' && (
+            {canonicalRoute === '/pricing' && (
               <PricingPage onSelectPlan={(planName) => openModal(planName, 'demo')} />
             )}
 
-            {currentRoute === '/contact' && <ContactPage />}
-
-            {currentRoute === '/console' && (
+            {canonicalRoute === '/console' && (
               <ConsolePage
                 onNavigate={navigate}
                 onOpenModal={(source, mode = 'login') => openModal(source, mode)}
@@ -227,7 +255,9 @@ function AppShell() {
           </motion.div>
         </AnimatePresence>
 
+        {/* 17. Footer (plus Admission Banner on non-Home pages) */}
         <CtaBannerAndFooter
+          showBanner={canonicalRoute !== '/'}
           onScheduleAudit={(email) => openModal('Sunday Test Audit Request', 'demo', email)}
           onOpenDemo={(source) => openModal(source, 'demo')}
           onSelectExamTrack={setActiveCohort}
@@ -236,7 +266,7 @@ function AppShell() {
       </main>
 
       <MobileBottomNav
-        currentRoute={currentRoute}
+        currentRoute={canonicalRoute}
         onNavigate={navigate}
         onOpenLogin={() => openModal('Vel Academy Portal Login', 'login')}
       />

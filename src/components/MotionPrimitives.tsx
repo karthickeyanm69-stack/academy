@@ -1,35 +1,19 @@
 import React from 'react';
-import { motion, useScroll, useSpring, type HTMLMotionProps } from 'motion/react';
+import { motion, type HTMLMotionProps } from 'motion/react';
 
 export const SMOOTH_EASE = [0.22, 1, 0.36, 1] as const;
 
 export const SCROLL_VIEWPORT = {
   once: false,
   amount: 'some',
-  margin: '-48px 0px -48px 0px',
+  margin: '-36px 0px -36px 0px',
 } as const;
-
-export const ScrollProgressBar: React.FC = () => {
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 240,
-    damping: 34,
-    restDelta: 0.001,
-  });
-
-  return (
-    <motion.div
-      aria-hidden="true"
-      style={{ scaleX }}
-      className="fixed top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-royal-primary via-royal-vivid to-royal-gold origin-left z-50 pointer-events-none"
-    />
-  );
-};
 
 interface RevealProps extends HTMLMotionProps<'div'> {
   children: React.ReactNode;
   delay?: number;
   duration?: number;
+  x?: number;
   y?: number;
   scale?: number;
   className?: string;
@@ -38,18 +22,34 @@ interface RevealProps extends HTMLMotionProps<'div'> {
 export const Reveal: React.FC<RevealProps> = ({
   children,
   delay = 0,
-  duration = 0.5,
-  y = 24,
-  scale = 0.985,
+  duration = 0.56,
+  x = 0,
+  y = 26,
+  scale = 0.965,
   className = '',
   ...rest
 }) => {
   return (
     <motion.div
-      initial={{ opacity: 0, y, scale }}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      variants={{
+        hidden: {
+          opacity: 0,
+          x,
+          y,
+          scale,
+          transition: { duration: 0.28, ease: SMOOTH_EASE },
+        },
+        visible: {
+          opacity: 1,
+          x: 0,
+          y: 0,
+          scale: 1,
+          transition: { duration, delay, ease: SMOOTH_EASE },
+        },
+      }}
+      initial="hidden"
+      whileInView="visible"
       viewport={SCROLL_VIEWPORT}
-      transition={{ duration, delay, ease: SMOOTH_EASE }}
       className={className}
       {...rest}
     >
@@ -69,7 +69,7 @@ export const StaggerGrid: React.FC<StaggerContainerProps> = ({
   children,
   className = '',
   stagger = 0.06,
-  delayChildren = 0.03,
+  delayChildren = 0.04,
 }) => {
   const variants = {
     hidden: {
@@ -102,13 +102,15 @@ export const StaggerGrid: React.FC<StaggerContainerProps> = ({
 interface StaggerItemProps extends HTMLMotionProps<'div'> {
   children: React.ReactNode;
   className?: string;
+  x?: number;
   y?: number;
 }
 
 export const StaggerItem: React.FC<StaggerItemProps> = ({
   children,
   className = '',
-  y = 20,
+  x = 0,
+  y = 24,
   ...rest
 }) => {
   return (
@@ -116,15 +118,17 @@ export const StaggerItem: React.FC<StaggerItemProps> = ({
       variants={{
         hidden: {
           opacity: 0,
+          x,
           y,
-          scale: 0.98,
-          transition: { duration: 0.3, ease: SMOOTH_EASE },
+          scale: 0.955,
+          transition: { duration: 0.28, ease: SMOOTH_EASE },
         },
         visible: {
           opacity: 1,
+          x: 0,
           y: 0,
           scale: 1,
-          transition: { duration: 0.48, ease: SMOOTH_EASE },
+          transition: { duration: 0.54, ease: SMOOTH_EASE },
         },
       }}
       className={className}

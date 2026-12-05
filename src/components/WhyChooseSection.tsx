@@ -5,7 +5,7 @@ import { Reveal, SMOOTH_EASE, StaggerGrid, StaggerItem } from './MotionPrimitive
 
 export const WhyChooseSection: React.FC = () => {
   return (
-    <section className="py-10 md:py-16 bg-surface-white overflow-x-clip">
+    <section className="py-10 md:py-16 hero-wash border-b border-border-hairline overflow-x-clip">
       <div className="max-w-7xl mx-auto px-4 md:px-6 flex flex-col gap-6 md:gap-9">
         <Reveal className="flex items-end justify-between gap-4">
           <div className="flex flex-col gap-1">
@@ -28,10 +28,11 @@ export const WhyChooseSection: React.FC = () => {
           stagger={0.05}
           className="-mx-4 pl-5 pr-4 scroll-pl-5 scroll-pr-4 md:mx-0 md:px-0 md:scroll-px-0 flex md:grid md:grid-cols-2 lg:grid-cols-4 gap-3.5 md:gap-5 overflow-x-auto md:overflow-visible snap-x snap-mandatory no-scrollbar pb-1 md:pb-0"
         >
-          {WHY_CHOOSE_FEATURES.map((item) => (
+          {WHY_CHOOSE_FEATURES.map((item, idx) => (
             <StaggerItem
               key={item.title}
-              y={18}
+              x={idx % 4 < 2 ? -28 : 28}
+              y={16}
               className="min-w-[72%] sm:min-w-[46%] md:min-w-0 snap-start"
             >
               <motion.div

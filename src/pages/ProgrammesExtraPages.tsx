@@ -1,44 +1,107 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
+import { Breadcrumbs } from '../components/Breadcrumbs';
 import { ImpactStatsBanner } from '../components/ImpactStatsBanner';
+import { Reveal } from '../components/MotionPrimitives';
+import { RelatedLearningLinks } from '../components/RelatedLearningLinks';
+import { resolveSeoInfo } from '../data/seoMetadata';
 import { ACADEMIC_TUITIONS, CRASH_COURSES } from '../data/velAcademyData';
 import type { PageRoute } from '../router';
 
 interface ExtraProgrammePageProps {
+  currentRoute?: PageRoute;
   onNavigate: (route: PageRoute) => void;
   onOpenModal: (source: string) => void;
 }
 
 export const CrashCoursesPage: React.FC<ExtraProgrammePageProps> = ({
+  currentRoute = '/courses/jee-crash-course',
   onNavigate,
   onOpenModal,
 }) => {
+  const [selectedSprint, setSelectedSprint] = useState<'jee' | 'neet'>(
+    currentRoute === '/courses/neet-crash-course' ? 'neet' : 'jee',
+  );
+
+  useEffect(() => {
+    if (currentRoute === '/courses/neet-crash-course') {
+      setSelectedSprint('neet');
+    } else if (
+      currentRoute === '/courses/jee-crash-course' ||
+      currentRoute === '/crash-courses'
+    ) {
+      setSelectedSprint('jee');
+    }
+  }, [currentRoute]);
+
+  const seoInfo = resolveSeoInfo(
+    selectedSprint === 'neet' ? '/courses/neet-crash-course' : '/courses/jee-crash-course',
+  );
+
   return (
     <div className="bg-surface-white">
       <section className="hero-wash border-b border-border-hairline py-12 md:py-16">
         <div className="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-8">
-          <div className="max-w-[780px]">
-            <span className="inline-flex items-center gap-2 bg-amber-badge text-[#78350F] type-label-upper px-3 py-1 rounded-full border border-[#FCD34D]/60 mb-3">
-              {CRASH_COURSES.eyebrow}
-            </span>
-            <h1 className="type-h1 text-ink-primary mb-3">{CRASH_COURSES.heading}</h1>
-            <p className="text-[15.5px] sm:text-[16px] text-ink-secondary leading-[1.7]">
-              {CRASH_COURSES.intro}
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
+          <Breadcrumbs items={seoInfo.breadcrumbs} onNavigate={onNavigate} />
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="max-w-[760px]">
+              <span className="inline-flex items-center gap-2 bg-amber-badge text-[#78350F] type-label-upper px-3 py-1 rounded-full border border-[#FCD34D]/60 mb-3">
+                {selectedSprint === 'jee' ? 'JEE CRASH COURSE 2027' : 'NEET CRASH COURSE 2027'}
+              </span>
+              <h1 className="type-h1 text-ink-primary mb-3">
+                {selectedSprint === 'jee'
+                  ? 'JEE Crash Course 2027 – Intensive Revision & Problem Solving'
+                  : 'NEET Crash Course 2027 – Focused PCB Revision & MCQ Mastery'}
+              </h1>
+              <p className="text-[15.5px] sm:text-[16px] text-ink-secondary leading-[1.7]">
+                {CRASH_COURSES.intro}
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => onOpenModal(CRASH_COURSES.ctaLabel)}
+                  className="px-6 py-3 rounded-full bg-royal-vivid hover:bg-royal-primary text-white text-[14px] font-semibold shadow-sm transition-all cursor-pointer"
+                >
+                  {CRASH_COURSES.ctaLabel}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/admissions')}
+                  className="px-6 py-3 rounded-full bg-white hover:bg-[#F8FAFC] text-royal-primary border border-[#CBD5E1] text-[14px] font-semibold transition-all cursor-pointer"
+                >
+                  Apply Now
+                </button>
+              </div>
+            </div>
+
+            <div className="inline-flex p-1.5 rounded-full bg-white border border-[#DBEAFE] shadow-sm self-start lg:self-auto">
               <button
                 type="button"
-                onClick={() => onOpenModal(CRASH_COURSES.ctaLabel)}
-                className="px-6 py-3 rounded-full bg-royal-vivid hover:bg-royal-primary text-white text-[14px] font-semibold shadow-sm transition-all cursor-pointer"
+                onClick={() => {
+                  setSelectedSprint('jee');
+                  onNavigate('/courses/jee-crash-course');
+                }}
+                className={`px-4 py-2 rounded-full text-[13.5px] font-semibold transition-all cursor-pointer ${
+                  selectedSprint === 'jee'
+                    ? 'bg-royal-vivid text-white shadow-sm'
+                    : 'text-ink-secondary hover:text-royal-primary'
+                }`}
               >
-                {CRASH_COURSES.ctaLabel}
+                JEE Crash 2027
               </button>
               <button
                 type="button"
-                onClick={() => onNavigate('/admissions')}
-                className="px-6 py-3 rounded-full bg-white hover:bg-[#F8FAFC] text-royal-primary border border-[#CBD5E1] text-[14px] font-semibold transition-all cursor-pointer"
+                onClick={() => {
+                  setSelectedSprint('neet');
+                  onNavigate('/courses/neet-crash-course');
+                }}
+                className={`px-4 py-2 rounded-full text-[13.5px] font-semibold transition-all cursor-pointer ${
+                  selectedSprint === 'neet'
+                    ? 'bg-royal-vivid text-white shadow-sm'
+                    : 'text-ink-secondary hover:text-royal-primary'
+                }`}
               >
-                Apply Now
+                NEET Crash 2027
               </button>
             </div>
           </div>
@@ -47,45 +110,57 @@ export const CrashCoursesPage: React.FC<ExtraProgrammePageProps> = ({
 
       <ImpactStatsBanner />
 
-      {/* Crash Course Tracks */}
-      <section className="py-12 md:py-16 bg-surface-white border-b border-border-hairline">
+      <section className="py-12 md:py-16 bg-surface-white border-b border-border-hairline overflow-x-clip">
         <div className="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {CRASH_COURSES.tracks.map((track) => (
-              <motion.div
-                key={track.id}
-                whileHover={{ y: -5 }}
-                className="rounded-3xl hero-wash border border-[#DBEAFE] p-6 sm:p-7 shadow-sm transition-all"
-              >
-                <div className="flex items-center justify-between gap-2 mb-4">
-                  <span className="type-label-upper bg-white text-royal-vivid px-3 py-1 rounded-full border border-[#DBEAFE]">
-                    {track.badge}
-                  </span>
-                  <span className="material-symbols-outlined text-royal-vivid text-[22px]">
-                    bolt
-                  </span>
-                </div>
-                <h2 className="type-h2 text-ink-primary mb-4">{track.title}</h2>
-                <ul className="space-y-2.5">
-                  {track.items.map((item) => (
-                    <li
-                      key={item}
-                      className="flex items-center gap-2.5 bg-white rounded-xl border border-border-hairline px-4 py-2.5 text-[14px] font-medium text-ink-primary"
-                    >
-                      <span className="material-symbols-outlined text-emerald-pos text-[18px]">
-                        check_circle
+            {CRASH_COURSES.tracks.map((track, idx) => {
+              const isHighlighted =
+                (selectedSprint === 'jee' && track.id === 'jee-crash') ||
+                (selectedSprint === 'neet' && track.id === 'neet-crash');
+              return (
+                <Reveal
+                  key={track.id}
+                  x={idx === 0 ? -40 : 40}
+                  y={10}
+                  delay={idx * 0.08}
+                  className="h-full"
+                >
+                  <motion.div
+                    whileHover={{ y: -5 }}
+                    className={`h-full rounded-3xl hero-wash p-6 sm:p-7 shadow-sm transition-all border ${
+                      isHighlighted ? 'border-royal-vivid ring-2 ring-royal-vivid/15' : 'border-[#DBEAFE]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-4">
+                      <span className="type-label-upper bg-white text-royal-vivid px-3 py-1 rounded-full border border-[#DBEAFE]">
+                        {track.badge}
                       </span>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </motion.div>
-            ))}
+                      <span className="material-symbols-outlined text-royal-vivid text-[22px]">
+                        bolt
+                      </span>
+                    </div>
+                    <h2 className="type-h2 text-ink-primary mb-4">{track.title}</h2>
+                    <ul className="space-y-2.5">
+                      {track.items.map((item) => (
+                        <li
+                          key={item}
+                          className="flex items-center gap-2.5 bg-white rounded-xl border border-border-hairline px-4 py-2.5 text-[14px] font-medium text-ink-primary"
+                        >
+                          <span className="material-symbols-outlined text-emerald-pos text-[18px]">
+                            check_circle
+                          </span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </motion.div>
+                </Reveal>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* Why Crash Courses Work + 5-Phase Revision Plan */}
       <section className="py-12 md:py-16 hero-wash border-b border-border-hairline">
         <div className="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-8">
           <div className="max-w-[780px] mb-8">
@@ -102,10 +177,10 @@ export const CrashCoursesPage: React.FC<ExtraProgrammePageProps> = ({
             {CRASH_COURSES.phases.map((item, idx) => (
               <motion.div
                 key={item.phase}
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.3, delay: idx * 0.05 }}
+                initial={{ opacity: 0, y: 22, scale: 0.965 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: false, amount: 'some', margin: '-32px 0px -32px 0px' }}
+                transition={{ duration: 0.42, delay: idx * 0.05 }}
                 whileHover={{ y: -4 }}
                 className="rounded-2xl bg-white border border-[#DBEAFE] p-5 shadow-sm transition-all"
               >
@@ -136,6 +211,11 @@ export const CrashCoursesPage: React.FC<ExtraProgrammePageProps> = ({
           </div>
         </div>
       </section>
+
+      <RelatedLearningLinks
+        categories={['Crash Courses', 'Study Strategy']}
+        onNavigate={onNavigate}
+      />
     </div>
   );
 };
@@ -144,10 +224,13 @@ export const TuitionsPage: React.FC<ExtraProgrammePageProps> = ({
   onNavigate,
   onOpenModal,
 }) => {
+  const seoInfo = resolveSeoInfo('/courses/academic-tuitions');
+
   return (
     <div className="bg-surface-white">
       <section className="hero-wash border-b border-border-hairline py-12 md:py-16">
         <div className="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-8">
+          <Breadcrumbs items={seoInfo.breadcrumbs} onNavigate={onNavigate} />
           <div className="max-w-[780px]">
             <span className="inline-flex items-center gap-2 bg-amber-badge text-[#78350F] type-label-upper px-3 py-1 rounded-full border border-[#FCD34D]/60 mb-3">
               {ACADEMIC_TUITIONS.eyebrow}
@@ -180,12 +263,12 @@ export const TuitionsPage: React.FC<ExtraProgrammePageProps> = ({
 
       <ImpactStatsBanner />
 
-      <section className="py-12 md:py-16 bg-surface-white border-b border-border-hairline">
+      <section className="py-12 md:py-16 bg-surface-white border-b border-border-hairline overflow-x-clip">
         <div className="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-8">
           <div className="mb-7">
             <span className="type-label-upper text-royal-vivid">Academic Focus Areas</span>
             <h2 className="type-h2 text-ink-primary mt-1">
-              Structured School &amp; Foundation Programmes
+              Academic Tuition &amp; Board Exam Coaching in Chennai
             </h2>
           </div>
 
@@ -193,10 +276,10 @@ export const TuitionsPage: React.FC<ExtraProgrammePageProps> = ({
             {ACADEMIC_TUITIONS.focusAreas.map((area, idx) => (
               <motion.div
                 key={area.programme}
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.3, delay: idx * 0.05 }}
+                initial={{ opacity: 0, y: 22, scale: 0.965 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: false, amount: 'some', margin: '-32px 0px -32px 0px' }}
+                transition={{ duration: 0.42, delay: idx * 0.05 }}
                 whileHover={{ y: -5 }}
                 className="rounded-2xl hero-wash border border-[#DBEAFE] p-6 transition-all"
               >
@@ -210,15 +293,15 @@ export const TuitionsPage: React.FC<ExtraProgrammePageProps> = ({
           </div>
 
           <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-5 rounded-3xl hero-wash border border-[#DBEAFE] p-6">
+            <Reveal x={-40} y={10} className="lg:col-span-5 rounded-3xl hero-wash border border-[#DBEAFE] p-6">
               <div className="type-label-upper text-royal-vivid mb-1">Subjects Offered</div>
               <h3 className="type-h3 text-ink-primary mb-2">Core School &amp; Board Subjects</h3>
               <p className="text-[15px] text-ink-secondary leading-[1.65]">
                 {ACADEMIC_TUITIONS.subjectsNote}
               </p>
-            </div>
+            </Reveal>
 
-            <div className="lg:col-span-7">
+            <Reveal x={40} y={10} delay={0.08} className="lg:col-span-7">
               <h3 className="type-h3 text-ink-primary mb-3">Benefits for Students</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {ACADEMIC_TUITIONS.benefits.map((benefit) => (
@@ -234,11 +317,15 @@ export const TuitionsPage: React.FC<ExtraProgrammePageProps> = ({
                   </motion.div>
                 ))}
               </div>
-            </div>
+            </Reveal>
           </div>
         </div>
       </section>
+
+      <RelatedLearningLinks
+        categories={['Study Strategy', 'Parent Guidance']}
+        onNavigate={onNavigate}
+      />
     </div>
   );
 };
-

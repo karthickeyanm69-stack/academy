@@ -1,7 +1,9 @@
 import React from 'react';
 import { motion } from 'motion/react';
+import { Breadcrumbs } from '../components/Breadcrumbs';
 import { ImpactStatsBanner } from '../components/ImpactStatsBanner';
 import { Reveal, StaggerGrid, StaggerItem } from '../components/MotionPrimitives';
+import { resolveSeoInfo } from '../data/seoMetadata';
 import { CORE_VALUES, MISSION_POINTS } from '../data/velAcademyData';
 import type { PageRoute } from '../router';
 
@@ -11,11 +13,14 @@ interface AboutPageProps {
 }
 
 export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate, onOpenModal }) => {
+  const seoInfo = resolveSeoInfo('/about-us');
+
   return (
     <div className="bg-surface-white">
       {/* Page Hero Wash Header */}
       <section className="hero-wash border-b border-border-hairline py-12 md:py-16">
         <div className="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-8">
+          <Breadcrumbs items={seoInfo.breadcrumbs} onNavigate={onNavigate} />
           <div className="max-w-[820px]">
             <div className="inline-flex items-center gap-2 bg-amber-badge text-[#78350F] type-label-upper px-3 py-1 rounded-full border border-[#FCD34D]/60 mb-3">
               About Vel Academy
@@ -51,10 +56,10 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate, onOpenModal })
       <ImpactStatsBanner />
 
       {/* Our Story */}
-      <section className="py-12 md:py-16 bg-surface-white border-b border-border-hairline">
+      <section className="py-12 md:py-16 bg-surface-white border-b border-border-hairline overflow-x-clip">
         <div className="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-            <Reveal y={14} className="lg:col-span-7 space-y-4">
+            <Reveal x={-40} y={10} className="lg:col-span-7 space-y-4">
               <span className="type-label-upper text-royal-vivid">Our Story</span>
               <h2 className="type-h2 text-ink-primary">
                 Rooted in Tuition. Built for Competitive Excellence.
@@ -80,7 +85,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate, onOpenModal })
             </Reveal>
 
             {/* Vision & Mission Box */}
-            <div className="lg:col-span-5 flex flex-col gap-5">
+            <Reveal x={40} y={10} delay={0.08} className="lg:col-span-5 flex flex-col gap-5">
               <motion.div
                 whileHover={{ y: -4 }}
                 className="rounded-3xl hero-wash border border-[#DBEAFE] p-6 sm:p-7 shadow-[0_10px_30px_-18px_rgba(30,58,138,0.18)] transition-all"
@@ -122,13 +127,13 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate, onOpenModal })
                   ))}
                 </ul>
               </motion.div>
-            </div>
+            </Reveal>
           </div>
         </div>
       </section>
 
       {/* Core Values */}
-      <section className="py-12 md:py-16 hero-wash border-b border-border-hairline">
+      <section className="py-12 md:py-16 hero-wash border-b border-border-hairline overflow-x-clip">
         <div className="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-8">
           <div className="mb-8">
             <span className="type-label-upper text-royal-vivid">Our Core Values</span>
@@ -136,8 +141,8 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate, onOpenModal })
           </div>
 
           <StaggerGrid stagger={0.05} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {CORE_VALUES.map((val) => (
-              <StaggerItem key={val.title} y={14}>
+            {CORE_VALUES.map((val, idx) => (
+              <StaggerItem key={val.title} x={idx % 3 === 0 ? -28 : idx % 3 === 2 ? 28 : 0} y={18}>
                 <motion.div
                   whileHover={{ y: -5 }}
                   className="h-full rounded-2xl bg-white border border-[#DBEAFE]/80 p-6 shadow-[0_8px_24px_-16px_rgba(30,58,138,0.16)] hover:border-royal-vivid transition-all"
