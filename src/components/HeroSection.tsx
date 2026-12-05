@@ -204,8 +204,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </button>
             </div>
 
-            <h1 className="font-extrabold text-[30px] sm:text-[36px] leading-[1.12] tracking-[-0.03em] text-ink-primary drop-shadow-[0_1px_14px_rgba(255,255,255,0.96)]">
-              <span>Your Ambition. Our Guidance.</span>
+            <h1 className="font-extrabold text-[28px] sm:text-[34px] leading-[1.12] tracking-[-0.03em] text-ink-primary drop-shadow-[0_1px_14px_rgba(255,255,255,0.96)]">
+              <span className="inline-block">Your Ambition.</span>{' '}
+              <span className="inline-block">Our Guidance.</span>
               <span className="block mt-0.5 text-royal-primary">Your Success.</span>
             </h1>
 
@@ -377,7 +378,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   Empowering Minds. Shaping Futures.
                 </p>
               </div>
-              <h1 className="font-extrabold text-[32px] lg:text-[42px] xl:text-[52px] leading-[1.08] tracking-[-0.03em] text-ink-primary [text-shadow:0_2px_18px_rgba(255,255,255,0.94)]">
+              <h1 className="font-extrabold text-[28px] lg:text-[40px] xl:text-[50px] leading-[1.08] tracking-[-0.03em] text-ink-primary [text-shadow:0_2px_18px_rgba(255,255,255,0.94)]">
                 <span className="block md:whitespace-nowrap">
                   Your Ambition. Our Guidance.
                 </span>
@@ -389,7 +390,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
             {/* Concise Subtitle (kept safely over left white feather zone) */}
             <StaggerItem y={16}>
-              <p className="text-[15px] md:text-[16px] text-ink-secondary max-w-[500px] leading-[1.7] tracking-normal font-normal">
+              <p className="text-[14.5px] lg:text-[16px] text-ink-secondary max-w-[380px] lg:max-w-[500px] leading-[1.68] tracking-normal font-normal">
                 More than a coaching centre — Vel Academy unites{' '}
                 <strong className="font-semibold text-ink-primary">
                   25+ years of teaching legacy
@@ -433,34 +434,34 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
             {/* Clean Editorial Bottom Trust Indicators */}
             <StaggerItem y={14}>
-              <div className="flex items-center gap-7 pt-6 mt-2 border-t border-border-soft/80 max-w-xl">
+              <div className="flex items-center gap-4 lg:gap-7 pt-5 lg:pt-6 mt-1 lg:mt-2 border-t border-border-soft/80 max-w-[390px] lg:max-w-[520px]">
                 <div className="flex flex-col">
-                  <span className="type-stat text-ink-primary">
+                  <span className="type-stat !text-[22px] lg:!text-[30px] text-ink-primary">
                     25+ Years
                   </span>
-                  <span className="text-[12px] font-medium leading-[1.4] text-ink-secondary">
+                  <span className="text-[11px] lg:text-[12px] font-medium leading-[1.35] text-ink-secondary">
                     Excellence in Teaching
                   </span>
                 </div>
 
-                <div className="h-9 w-px bg-border-soft" aria-hidden="true" />
+                <div className="h-8 lg:h-9 w-px bg-border-soft shrink-0" aria-hidden="true" />
 
                 <div className="flex flex-col">
-                  <span className="type-stat text-royal-primary">
+                  <span className="type-stat !text-[22px] lg:!text-[30px] text-royal-primary">
                     JEE &amp; NEET
                   </span>
-                  <span className="text-[12px] font-medium leading-[1.4] text-ink-secondary">
+                  <span className="text-[11px] lg:text-[12px] font-medium leading-[1.35] text-ink-secondary">
                     Focused Preparation
                   </span>
                 </div>
 
-                <div className="h-9 w-px bg-border-soft" aria-hidden="true" />
+                <div className="h-8 lg:h-9 w-px bg-border-soft shrink-0" aria-hidden="true" />
 
                 <div className="flex flex-col">
-                  <span className="type-stat text-emerald-pos">
+                  <span className="type-stat !text-[22px] lg:!text-[30px] text-emerald-pos">
                     Student First
                   </span>
-                  <span className="text-[12px] font-medium leading-[1.4] text-ink-secondary">
+                  <span className="text-[11px] lg:text-[12px] font-medium leading-[1.35] text-ink-secondary">
                     Concept-Based Approach
                   </span>
                 </div>
